@@ -1,0 +1,132 @@
+{
+ "build": 1,
+ "packages": [
+  {
+   "id": "rellotge",
+   "name": "Rellotge",
+   "version": 1,
+   "api": 1,
+   "desc": "Hora, data, calendari del mes i cronòmetre.",
+   "file": "rellotge.js",
+   "size": 4085,
+   "sha256": "0a6a8f37a9cb96715b65544510410b4c2f7622caf010b4344865c3f65cb2da8d"
+  },
+  {
+   "id": "calculadora",
+   "name": "Calculadora",
+   "version": 1,
+   "api": 1,
+   "desc": "Les quatre operacions, percentatge i decimals.",
+   "file": "calculadora.js",
+   "size": 3916,
+   "sha256": "1c0867470e6dd485ac2c7e65ee96a164007fa6813dd1a77a6283d021536aa644"
+  },
+  {
+   "id": "notes",
+   "name": "Notes",
+   "version": 1,
+   "api": 1,
+   "desc": "Notes curtes desades al mòbil.",
+   "file": "notes.js",
+   "size": 3419,
+   "sha256": "d8b7628e98122c13751634f123bb3fd07a76dbf19ce4fd5a8a0a09ad8753cbf0"
+  },
+  {
+   "id": "tasques",
+   "name": "Tasques",
+   "version": 1,
+   "api": 1,
+   "desc": "Llista de tasques amb caselles.",
+   "file": "tasques.js",
+   "size": 3287,
+   "sha256": "9e851c78996ad776b0741f8a0299d4e7a3e8a8b9478a4af7c2fb13e92feeca4e"
+  },
+  {
+   "id": "agenda",
+   "name": "Agenda",
+   "version": 1,
+   "api": 1,
+   "desc": "Calendari amb esdeveniments per dia.",
+   "file": "agenda.js",
+   "size": 6423,
+   "sha256": "5da0f9c7fdb6d0e1b7e3d3377b4c4a6121234203c2a438fae6b3f2dd6ab216e9"
+  },
+  {
+   "id": "conversor",
+   "name": "Conversor",
+   "version": 1,
+   "api": 1,
+   "desc": "Longitud, pes, volum, temperatura, velocitat, superfície i divises.",
+   "file": "conversor.js",
+   "size": 5558,
+   "sha256": "a3f993809be1dd6c7d11060d19949bd74943889fb5ce2cef69a9b4eb568c6424"
+  },
+  {
+   "id": "temps",
+   "name": "El temps",
+   "version": 1,
+   "api": 1,
+   "desc": "Temps actual, per hores i de 10 dies per a les teves ciutats (cal connexió per actualitzar).",
+   "file": "temps.js",
+   "size": 11248,
+   "sha256": "f4afe6f9798569b5166215b426fe2c40bc1918862ccd4c7a3f626a37092bd7e6"
+  },
+  {
+   "id": "noticies",
+   "name": "Notícies",
+   "version": 1,
+   "api": 1,
+   "desc": "Titulars de canals RSS, desats per llegir sense connexió.",
+   "file": "noticies.js",
+   "size": 7188,
+   "sha256": "4e6f4a300936b3b626274e4ff092098388ba44105258e084eeb65022f6fe2430"
+  },
+  {
+   "id": "busamb",
+   "name": "Bus AMB",
+   "version": 1,
+   "api": 1,
+   "desc": "Parades, sortides i línies del bus metropolità. Horari teòric que funciona sense connexió.",
+   "file": "busamb.js",
+   "size": 12050,
+   "sha256": "048a0f22d495019401537bdb83e94830059c64be467d51853e036195187ca6a1",
+   "data": [
+    {
+     "file": "data/amb.dat",
+     "size": 5024048,
+     "sha256": "ce50ec794c1becf009d46d59185a072af7ccd1f45dbb63de68e040a2537c1197"
+    }
+   ]
+  },
+  {
+   "id": "sudoku",
+   "name": "Sudoku",
+   "version": 1,
+   "api": 1,
+   "desc": "Partides amb solució única que es desen soles. Es juga amb les tecles numèriques.",
+   "file": "sudoku.js",
+   "size": 6799,
+   "sha256": "0e24c5de069ce8e3673be902eae60b7d4d5294403a7f3bcd0bcc26042ab95de6"
+  },
+  {
+   "id": "buscamines",
+   "name": "Buscamines",
+   "version": 1,
+   "api": 1,
+   "desc": "El clàssic, en un taulell de 9 per 9. OK obre, # posa bandera.",
+   "file": "buscamines.js",
+   "size": 5751,
+   "sha256": "784262c6987bfd2d9a3883ad04b5453786fa98b29b5d33f5b18251c8f0cc53c9"
+  },
+  {
+   "id": "serp",
+   "name": "Serp",
+   "version": 1,
+   "api": 1,
+   "desc": "El joc de la serp de tota la vida. Fletxes o 2, 4, 6 i 8.",
+   "file": "serp.js",
+   "size": 5649,
+   "sha256": "32faaad8211b5fa89efaf48595fc218cb50d0bd5784083c0401980ffe53c59a8"
+  }
+ ]
+}
