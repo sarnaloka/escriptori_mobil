@@ -1,0 +1,47 @@
+{
+ "build": 1,
+ "name": "1.0",
+ "notes": "Primera release. Pantalla d'espera amb ginys, menú d'apps, temes Bada, Java i LCD, catàleg de paquets i funcionament sense connexió. S'instal·la i s'actualitza des del gestor.",
+ "files": [
+  {
+   "path": "index.html",
+   "size": 1294,
+   "sha256": "ede5f8964c1a2b146e8cf854f958521578be97e52a6b21d1cdef839993430a6e"
+  },
+  {
+   "path": "css/sys.css",
+   "size": 14940,
+   "sha256": "85d72b654e96aaffbcb1feec261b4c37ed04ffbd651913865a61670314bc9fef"
+  },
+  {
+   "path": "fonts/OFL-PixelifySans.txt",
+   "size": 4393,
+   "sha256": "8ed5cd9e189e30dfdb0df2d5c2771556b50e9d502d899221328c3245caf8423c"
+  },
+  {
+   "path": "fonts/OFL-VT323.txt",
+   "size": 4367,
+   "sha256": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298"
+  },
+  {
+   "path": "fonts/pixelify-sans-latin-400-normal.woff2",
+   "size": 7692,
+   "sha256": "d830612ac9131788ebae754b9268f83f7c1d3ffa9bc0f9a5514207a8283fe71e"
+  },
+  {
+   "path": "fonts/pixelify-sans-latin-700-normal.woff2",
+   "size": 7904,
+   "sha256": "c836cfa5c0e9d62ea9b890e0418d52a6004149090a521cd198a8c09f5d5ab893"
+  },
+  {
+   "path": "fonts/vt323-latin-400-normal.woff2",
+   "size": 17936,
+   "sha256": "8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6"
+  },
+  {
+   "path": "js/sys.js",
+   "size": 32046,
+   "sha256": "ae47f347888e98e18c4e4f5ce2c3c074d1de4b792bedf3a121f0b089fb608911"
+  }
+ ]
+}

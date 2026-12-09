@@ -4,11 +4,20 @@ Projecte personal: la versió PWA del pb_launcher (Escriptori per a PocketBook) 
 amb temes a l'estil Bada, Java (S40) i LCD. La propietària parla català: respon-li en català i escriu en català
 tot el text de la interfície.
 
+## Com es reparteix
+
+- **Gestor** (arrel: `index.html`, `gestor.js`, `sw.js`): és la web de GitHub Pages. Baixa versions del sistema de les
+  releases/etiquetes i les desa al mòbil. Ha de canviar molt poc. Si canvies `sw.js`, puja `GESTOR`.
+- **Sistema** (`system/`): només arriba als mòbils quan es publica una etiqueta `vX.Y` i ella la instal·la des del gestor.
+  Mai no s'actualitza sol: és el que ella vol.
+- **Paquets** (`packages/`): van per lliure. El catàleg es llegeix de `main` a raw.githubusercontent.com.
+
 ## Regles
 
-- **Sistema base canviat** (`js/sys.js`, `css/sys.css`, `index.html`, `sw.js`): puja `build` a `version.json`, escriu-hi
-  les novetats a `notes` i executa `node tools/build.mjs`. Sense pujar la compilació, els mòbils no veuen el canvi.
-- **Paquet canviat**: puja'n `version` al mateix fitxer `packages/<id>.js` i executa `node tools/build.mjs`.
+- **Sistema canviat** (`system/…`): puja `build` i `name` a `system/version.json` i escriu-hi les novetats a `notes`.
+  Executa `node tools/build.mjs`. Per publicar, `sh tools/release.sh`, però només quan ella ho demani.
+- **Paquet canviat**: puja'n `version` al mateix fitxer `packages/<id>.js` i executa `node tools/build.mjs`. Amb el push
+  a `main` n'hi ha prou.
 - **Interfície `h` canviada de manera incompatible**: puja `API` a `sys.js` i l'`api` dels paquets que la necessitin.
 - Cal fer servir tant el tàctil com les tecles. Tot el que es pot tocar porta la classe `f`, perquè les fletxes hi arribin.
   Cada pantalla ha de tenir una sortida amb Enrere.

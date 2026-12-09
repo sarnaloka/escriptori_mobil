@@ -21,29 +21,48 @@ No és oficial ni té relació amb Samsung, Nokia, Sony Ericsson ni l'AMB.
 
 Paquets: Rellotge, Calculadora, Notes, Tasques, Agenda, Conversor, El temps, Notícies, Bus AMB, Sudoku, Buscamines i Serp.
 
+## Com funciona: gestor, releases i paquets
+
+- **Gestor** (la web de GitHub Pages, `index.html` + `gestor.js` + `sw.js`):
+  - Llista les versions publicades (releases i etiquetes del GitHub) i baixa la que triïs.
+  - Comprova la mida i el SHA-256 de cada fitxer i la desa al mòbil. En guarda les tres últimes per poder tornar enrere.
+  - Un cop hi ha una versió desada, l'adreça obre directament l'Escriptori, sense connexió.
+  - **Res no s'actualitza sol.**
+- **Sistema** (`system/`): cada etiqueta `vX.Y` és una versió. El gestor en baixa els fitxers de `raw.githubusercontent.com`
+  (les adjuntes de les releases no es poden baixar des d'una web per culpa del CORS). La llista de fitxers és a
+  `system/manifest.json`.
+- **Paquets** (`packages/`): van per lliure, com al pb_launcher. L'Escriptori llegeix el catàleg de la branca `main`
+  (Paquets › *Actualitza el catàleg*), així que un paquet nou o actualitzat arriba només fent push a `main`.
+  El GitHub pot trigar uns 5 minuts a servir el catàleg nou.
+- Les teves dades (notes, tasques, configuració…) són al mòbil i es mantenen quan canvies de versió.
+
 ## Instal·lació al mòbil
 
-1. Obre l'adreça de GitHub Pages amb el Chrome del mòbil.
+1. Obre https://sarnaloka.github.io/escriptori_mobil/ amb el Chrome del mòbil.
 2. Al menú del Chrome, tria **Afegeix a la pantalla d'inici** (o **Instal·la l'aplicació**).
-3. Obre **Escriptori** i ves a **Paquets** (al menú, o tocant el giny de benvinguda).
-4. Prem **Instal·la i actualitza-ho tot**, o tria els paquets un per un.
+3. Al gestor, prem la versió marcada «nova»: es baixa i es desa. Després, **Obre l'Escriptori**.
+4. A l'Escriptori, ves a **Paquets** i prem **Instal·la i actualitza-ho tot**.
 
-## Actualitzacions
+## Publicar una versió nova del sistema
 
-- **Sistema**: a Configuració › Actualització del sistema, prem *Comprova si hi ha una versió nova*.
-  Es llegeix `version.json`; el navegador baixa el sistema nou en segon pla i el reinicia quan ho acceptes.
-- **Paquets**: a Paquets, *Actualitza el catàleg* i *Instal·la i actualitza-ho tot*.
-  Cada fitxer es comprova amb la mida i el SHA-256 de `packages/index.json` abans de desar-lo.
+1. Fes els canvis a `system/` i prova'ls (vegeu Proves).
+2. A `system/version.json`, puja `build` i `name` (per exemple `1.1`) i escriu les novetats a `notes`.
+3. Executa `sh tools/release.sh`. Fa el commit, crea l'etiqueta `v1.1` i la puja. Si el `gh` té permisos, també crea la release.
+   Si no, et dona l'enllaç per crear-la des del web amb aquesta etiqueta. El gestor veu tant les releases com les etiquetes.
+4. Al mòbil: Configuració › Versió del sistema › *Comprova si hi ha una versió nova*, o obre el gestor i instal·la-la.
 
 ## Com està organitzat
 
-- `index.html`, `css/sys.css`, `js/sys.js`: sistema base (pila de pantalles, tecles, temes, paquets, Configuració).
-- `sw.js`: service worker que desa el sistema per funcionar sense connexió.
+- `index.html`, `gestor.js`, `sw.js`, `manifest.webmanifest`, `icons/`: el gestor. Canvia molt poc. Si canvia `sw.js`,
+  puja `GESTOR`.
+- `system/`: l'Escriptori: `index.html`, `css/sys.css`, `js/sys.js` (pila de pantalles, tecles, temes, paquets,
+  Configuració) i les lletres. `system/version.json`: compilació, nom i novetats.
 - `packages/<id>.js`: un mòdul ES per paquet. `packages/index.json` és el catàleg i `packages/data/` conté les dades grans
-  (els horaris del Bus AMB, els mateixos `amb.dat` del pb_launcher).
-- `version.json`: compilació, nom i novetats del sistema.
-- `tools/build.mjs`: posa la compilació a `sys.js` i `sw.js`, comprova les icones i regenera el catàleg.
-- `test/e2e.py`: prova amb Playwright (instal·la tots els paquets i recorre totes les apps, amb tecles i tocs).
+  (els horaris del Bus AMB, el mateix `amb.dat` del pb_launcher).
+- `tools/build.mjs`: posa la compilació a `sys.js` i genera `system/manifest.json` i `packages/index.json`.
+- `tools/release.sh`: publica una versió del sistema.
+- `test/e2e.py`: prova amb Playwright. Instal·la des del gestor i després tots els paquets, recorre totes les apps
+  amb tecles i tocs, i prova una actualització i la tornada enrere.
 
 ## Crear un paquet
 
@@ -75,13 +94,13 @@ export default {
 Per publicar-lo:
 1. Afegeix-lo a `ORDER` a `tools/build.mjs`.
 2. Executa `node tools/build.mjs`.
-3. Fes commit i push.
+3. Fes commit i push a `main`. Els paquets no necessiten release.
 
 ## Proves
 
 ```sh
 python3 -m http.server 8765 &
-python3 test/e2e.py      # captures a /tmp/shots
+python3 test/e2e.py      # captures a /tmp/shots; el GitHub se simula amb els fitxers locals
 ```
 
 Les lletres Pixelify Sans i VT323 són de llicència SIL OFL (vegeu `fonts/`).

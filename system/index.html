@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Escriptori</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="css/sys.css">
+</head>
+<body data-theme="bada">
+<div id="phone">
+  <div id="status">
+    <span id="st-sig" class="sig" aria-label="Xarxa"><i></i><i></i><i></i><i></i></span>
+    <span id="st-op">Escriptori</span>
+    <span id="st-time">--:--</span>
+    <span id="st-bat" class="bat" aria-label="Bateria"><i></i></span>
+  </div>
+  <div id="title"></div>
+  <main id="screen" tabindex="-1"></main>
+  <div id="toast" role="status" hidden></div>
+  <nav id="soft">
+    <button id="sk-l" type="button"></button>
+    <button id="sk-c" type="button"></button>
+    <button id="sk-r" type="button"></button>
+  </nav>
+</div>
+<noscript>Cal JavaScript per fer servir l'Escriptori.</noscript>
+<script type="module" src="js/sys.js"></script>
+</body>
+</html>

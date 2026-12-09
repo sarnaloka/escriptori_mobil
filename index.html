@@ -5,31 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b1830">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Escriptori</title>
+<title>Gestor de l'Escriptori</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="css/sys.css">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: radial-gradient(120% 80% at 50% 0%, #1d4e8f 0%, #0b1830 55%, #04070f 100%) fixed; color: #f2f6ff; font: 15px/1.35 Roboto, "Segoe UI", system-ui, sans-serif; }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; }
+  header { padding: 10px 12px; background: linear-gradient(#2d6fd0, #134a9f 50%, #0d3a82); font-weight: 700; box-shadow: inset 0 1px 0 #ffffff40; border-bottom: 1px solid #000; display: flex; align-items: center; gap: 10px; }
+  header img { width: 28px; height: 28px; border-radius: 7px; }
+  main { flex: 1; padding-bottom: 20px; }
+  .card { margin: 10px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(#ffffff1f, #ffffff08); border: 1px solid #ffffff22; }
+  .card b { font-size: 1.05em; }
+  .dim { color: #9fb3d6; } .small { font-size: .85em; } .err { color: #ff8a7d; } .ok { color: #7fe39a; }
+  .hdr { padding: 12px 12px 4px; font-size: .78em; font-weight: 700; color: #39a7ff; text-transform: uppercase; letter-spacing: .04em; }
+  button.row { display: flex; width: calc(100% - 16px); margin: 4px 8px; padding: 10px 12px; gap: 10px; align-items: center; text-align: left; color: inherit; font: inherit;
+    background: linear-gradient(#ffffff14, #ffffff05); border: 1px solid #ffffff1c; border-radius: 8px; outline: none; }
+  button.row:focus, button.row:active { background: linear-gradient(#4fb2ff, #1468d8); box-shadow: inset 0 1px 0 #ffffff70; }
+  button.row:disabled { opacity: .45; }
+  button.row.main { background: linear-gradient(#5fb8ff, #136ad6); font-weight: 700; justify-content: center; text-align: center; }
+  button.row.main:focus { box-shadow: 0 0 0 2px #fff; }
+  .row .t { flex: 1; min-width: 0; } .row .t b, .row .t span { display: block; } .row .t span { font-size: .82em; color: #c3d2ee; }
+  .row:focus .t span { color: #fff; }
+  .badge { font-size: .72em; padding: 1px 7px; border-radius: 9px; background: #39a7ff; color: #fff; white-space: nowrap; }
+  .badge.on { background: #2f9e55; }
+  .notes { white-space: pre-wrap; font-size: .85em; color: #c3d2ee; margin: 0 12px 6px 20px; }
+  .bar { height: 6px; border-radius: 3px; background: #ffffff22; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; width: 0; background: #39a7ff; transition: width .2s; }
+  footer { padding: 10px 12px 16px; font-size: .78em; color: #7f93b6; text-align: center; }
+  #boot { display: none; position: fixed; inset: 0; place-items: center; text-align: center; }
+  body.booting #boot { display: grid; } body.booting #app { display: none; }
+</style>
 </head>
-<body data-theme="bada">
-<div id="phone">
-  <div id="status">
-    <span id="st-sig" class="sig" aria-label="Xarxa"><i></i><i></i><i></i><i></i></span>
-    <span id="st-op">Escriptori</span>
-    <span id="st-time">--:--</span>
-    <span id="st-bat" class="bat" aria-label="Bateria"><i></i></span>
-  </div>
-  <div id="title"></div>
-  <main id="screen" tabindex="-1"></main>
-  <div id="toast" role="status" hidden></div>
-  <nav id="soft">
-    <button id="sk-l" type="button"></button>
-    <button id="sk-c" type="button"></button>
-    <button id="sk-r" type="button"></button>
-  </nav>
+<body>
+<script>
+  // Si ja hi ha un Escriptori desat al mòbil, s'obre directament (si no és que es demana el gestor).
+  (function () {
+    var q = new URLSearchParams(location.search), sys = null;
+    try { sys = JSON.parse(localStorage.getItem('esc.sys') || 'null'); } catch (e) {}
+    if (sys && !q.has('gestor') && 'serviceWorker' in navigator) {
+      document.body.className = 'booting';
+      navigator.serviceWorker.register('sw.js');
+      navigator.serviceWorker.ready.then(function () { location.replace('app/'); });
+    }
+  })();
+</script>
+<div id="boot"><div><img src="icons/icon-192.png" width="72" height="72" alt="" style="border-radius:16px"><p>Obrint l'Escriptori…</p></div></div>
+<div id="app">
+  <header><img src="icons/icon-192.png" alt=""><span>Gestor de l'Escriptori</span></header>
+  <main id="main"></main>
+  <footer>El gestor baixa les versions de l'Escriptori i les desa al mòbil.<br>Res no s'actualitza si no ho demanes.</footer>
 </div>
-<noscript>Cal JavaScript per fer servir l'Escriptori.</noscript>
-<script type="module" src="js/sys.js"></script>
+<script type="module" src="gestor.js"></script>
 </body>
 </html>

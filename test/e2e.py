@@ -1,12 +1,27 @@
-"""Prova de punta a punta amb Playwright: instal·la tots els paquets, obre cada app amb tecles i amb tocs,
-i desa captures a /tmp/shots. Les APIs externes (Open-Meteo, Frankfurter, RSS) se simulen.
+"""Prova de punta a punta amb Playwright: instal·la el sistema des del gestor, després tots els paquets,
+obre cada app amb tecles i amb tocs, prova una actualització i la tornada enrere, i desa captures a /tmp/shots.
+El GitHub (API de releases i raw.githubusercontent.com) se simula amb els fitxers d'aquest directori,
+igual que les APIs externes (Open-Meteo, Frankfurter, RSS).
 Ús: python3 -m http.server 8765 (des de l'arrel)  i  python3 test/e2e.py"""
-import json, os, sys, time, datetime
+import json, os, sys, time, datetime, mimetypes
+from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('BASE', 'http://localhost:8765/')
 OUT = '/tmp/shots'; os.makedirs(OUT, exist_ok=True)
 errors = []
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RELEASES = [{'tag_name': 'v1.0', 'name': 'Escriptori 1.0', 'body': 'Primera release.', 'draft': False, 'prerelease': False, 'published_at': '2026-12-09T00:00:00Z'}]
+CORS = {'access-control-allow-origin': '*'}
+def raw(route):
+    path = urlparse(route.request.url).path.split('/', 4)[4]      # /usuari/repo/<ref>/<camí>
+    f = os.path.join(ROOT, path)
+    if not os.path.isfile(f): return route.fulfill(status=404, body='404', headers=CORS)
+    route.fulfill(status=200, body=open(f, 'rb').read(), content_type='text/plain; charset=utf-8', headers=CORS)
+def api(route):
+    u = route.request.url
+    body = RELEASES if '/releases' in u else []
+    route.fulfill(status=200, content_type='application/json', body=json.dumps(body), headers=CORS)
 
 def meteo():
     now = datetime.datetime.now().replace(minute=0, second=0, microsecond=0)
@@ -39,11 +54,22 @@ with sync_playwright() as p:
     ctx.route('https://api.open-meteo.com/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(meteo()), headers={'access-control-allow-origin': '*'}))
     ctx.route('https://api.frankfurter.dev/**', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'base': 'EUR', 'date': '2026-12-08', 'rates': {'USD': 1.0832, 'GBP': 0.8571, 'JPY': 162.4, 'CHF': 0.9412}}), headers={'access-control-allow-origin': '*'}))
     ctx.route('https://www.vilaweb.cat/**', lambda r: r.fulfill(status=200, content_type='application/rss+xml', body=RSS, headers={'access-control-allow-origin': '*'}))
+    ctx.route('https://raw.githubusercontent.com/**', raw)
+    ctx.route('https://api.github.com/**', api)
     page = ctx.new_page()
     page.on('console', lambda m: m.type in ('error', 'warning') and errors.append(f'{m.type}: {m.text}'))
     page.on('pageerror', lambda e: errors.append('pageerror: ' + str(e)))
-    page.goto(BASE); page.wait_for_timeout(800)
+    # Gestor: primera vegada, sense sistema. Consulta les releases sol; s'instal·la amb tecles.
+    page.goto(BASE); page.wait_for_function('document.body.innerText.includes("v1.0")', timeout=15000)
+    shot(page, '00_gestor_buit')
+    key(page, 'Enter')
+    page.wait_for_function('document.body.innerText.includes("Obre l\'Escriptori")', timeout=30000)
+    shot(page, '00_gestor_instal')
+    if page.evaluate('JSON.parse(localStorage["esc.sys"]).tag') != 'v1.0': errors.append('gestor: no ha desat la v1.0')
+    key(page, 'Escape'); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(800)
     shot(page, '01_espera_bada')
+    # Tornar a obrir l'adreça principal ha de portar directament a l'Escriptori desat
+    page.goto(BASE); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(600)
 
     # Menú amb la tecla esquerra i Paquets amb el número de posició (2 = Paquets si no hi ha apps)
     key(page, 'F1'); shot(page, '02_menu_buit')
@@ -116,8 +142,27 @@ with sync_playwright() as p:
     page.evaluate('document.body.dataset.theme="lcd"'); page.evaluate('esc.back(); esc.openApp("tasques")'); page.wait_for_timeout(300); shot(page, '35_tasques_lcd')
     page.evaluate('esc.back(); esc.openApp("config")'); page.wait_for_timeout(300); shot(page, '36_config_lcd')
 
+    # Actualització: surt la v1.1; la instal·lem des de Configuració › Obre el gestor i després tornem a la v1.0
+    page.evaluate('document.body.dataset.theme="bada"')
+    RELEASES.insert(0, {'tag_name': 'v1.1', 'name': 'Escriptori 1.1', 'body': 'Versió de prova.', 'draft': False, 'prerelease': False, 'published_at': '2026-12-10T00:00:00Z'})
+    page.evaluate('esc.openApp("config")'); page.wait_for_timeout(300)
+    page.locator('.item', has_text='Versió del sistema').click(); page.wait_for_timeout(200)
+    page.locator('.item', has_text='Comprova si hi ha').click(); page.wait_for_function('document.querySelector("#screen").textContent.includes("Versió nova")', timeout=10000)
+    shot(page, '38_sistema_nova')
+    page.locator('.item', has_text='Obre el gestor').click(); page.wait_for_url('**/?gestor=1', timeout=10000)
+    page.locator('button', has_text='Comprova').click(); page.wait_for_function('document.body.innerText.includes("v1.1")', timeout=10000)
+    shot(page, '39_gestor_nova')
+    page.locator('button', has_text='(v1.1)').click()
+    page.wait_for_function('JSON.parse(localStorage["esc.sys"]).tag === "v1.1"', timeout=30000); page.wait_for_timeout(300)
+    shot(page, '40_gestor_v11')
+    page.locator('button', has_text='Torna a la 1.0').click(); page.wait_for_timeout(500)
+    if page.evaluate('JSON.parse(localStorage["esc.sys"]).tag') != 'v1.0': errors.append('gestor: no ha tornat a la v1.0')
+    shot(page, '41_gestor_tornada')
+    page.locator('button', has_text="Obre l'Escriptori").click(); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(600)
+    if page.evaluate('Object.keys(JSON.parse(localStorage["esc.inst"])).length') != 12: errors.append('actualització: s\'han perdut paquets')
+
     # Torna a carregar sense xarxa: ha de funcionar des de la memòria cau
-    ctx.set_offline(True); page.reload(); page.wait_for_timeout(1500); shot(page, '37_sense_xarxa')
+    ctx.set_offline(True); page.goto(BASE); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(1500); shot(page, '37_sense_xarxa')
     if page.evaluate('Object.keys(JSON.parse(localStorage["esc.inst"])).length') != 12: errors.append('sense xarxa: s\'han perdut paquets')
     key(page, 'F1', 'Digit3'); page.wait_for_timeout(500)
     if 'Comprar pa' not in page.inner_text('#screen'): errors.append('sense xarxa: Notes no obre')

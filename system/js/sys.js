@@ -1,6 +1,7 @@
 /* Escriptori mòbil — sistema base.
    Pantalla d'espera, escriptori, gestor de paquets, Configuració i actualitzacions.
-   Els paquets són mòduls ES (packages/<id>.js) que es baixen, es desen a la memòria cau i s'importen. */
+   El gestor (../) desa aquest sistema al mòbil; només canvia quan s'hi instal·la una altra release.
+   Els paquets van a part: són mòduls ES (packages/<id>.js) del catàleg de la branca main, es desen a la memòria cau i s'importen. */
 export const BUILD = 1;
 export const VERNAME = '1.0';
 export const API = 1;
@@ -81,6 +82,10 @@ let installed = ls.get('esc.inst', {});
 let settings = Object.assign({ theme: 'bada', op: 'Escriptori', nums: true }, ls.get('esc.cfg', {}));
 const saveSettings = () => ls.set('esc.cfg', settings);
 const PKGCACHE = 'esc-pkgs';
+// D'on surten el catàleg de paquets i la llista de releases (ho desa el gestor)
+const SRC = ls.get('esc.src', { raw: 'https://raw.githubusercontent.com/sarnaloka/escriptori_mobil/', api: 'https://api.github.com/repos/sarnaloka/escriptori_mobil' });
+const PKGURL = SRC.raw + 'main/packages/';
+const SYS = ls.get('esc.sys', { tag: 'dev', build: BUILD, name: VERNAME });   // versió desada pel gestor
 
 function applyTheme() {
   document.body.dataset.theme = settings.theme;
@@ -330,14 +335,14 @@ async function sha256(buf) {
   return [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function fetchCatalog() {
-  catalog = await get('packages/index.json?t=' + Date.now(), { cache: 'no-store' });
+  catalog = await get(PKGURL + 'index.json?t=' + Date.now(), { cache: 'no-store' });
   ls.set('esc.catalog', catalog);
   return catalog;
 }
 async function install(p, quiet) {
   const c = await caches.open(PKGCACHE);
   for (const f of [{ file: p.file, size: p.size, sha256: p.sha256 }, ...(p.data || [])]) {
-    const buf = await get('packages/' + f.file + '?v=' + p.version, { type: 'buf', cache: 'no-store', timeout: 120000 });
+    const buf = await get(PKGURL + f.file + '?v=' + p.version + '-' + (f.sha256 || '').slice(0, 8), { type: 'buf', cache: 'no-store', timeout: 120000 });
     if (buf.byteLength !== f.size) throw new Error(`${f.file}: mida incorrecta`);
     const hs = await sha256(buf);
     if (hs && hs !== f.sha256) throw new Error(`${f.file}: la suma de control no coincideix`);
@@ -385,7 +390,6 @@ function vStandby() {
       }
       const up = pending().filter(p => installed[p.id]).length;
       if (up) wid.append(widget({ title: 'Actualitzacions', sub: up + (up === 1 ? ' paquet té' : ' paquets tenen') + ' versió nova', icon: SYSICON.paquets, onClick: () => openApp('paquets') }));
-      if (swWaiting) wid.append(widget({ title: 'Sistema nou a punt', sub: 'Toca aquí per actualitzar', icon: SYSICON.config, onClick: () => push(vSystem(), sysHost) }));
       b.append(box);
     },
     keys: { left: ['Menú', () => push(vDesktop(), sysHost)], center: ['Menú', () => { const a = document.activeElement; if (a?.classList.contains('f')) a.click(); else push(vDesktop(), sysHost); }], right: ['Tema', cycleTheme] },
@@ -486,12 +490,15 @@ function vSettings() {
       b.append(item({ title: 'Nom a la barra d\'estat', sub: settings.op, onClick: async () => { const v = await ask('Nom a la barra d\'estat', settings.op); if (v != null) { settings.op = v.trim() || 'Escriptori'; saveSettings(); applyTheme(); show(true); } } }));
       b.append(item({ title: 'Números a les icones', sub: 'Obre una app prement 1–9 al menú', right: settings.nums ? 'Sí' : 'No', onClick: () => { settings.nums = !settings.nums; saveSettings(); show(true); } }));
       b.append(el('div', { class: 'hdr' }, 'Sistema'));
-      b.append(item({ title: 'Actualització del sistema', sub: `Versió ${VERNAME} (compilació ${BUILD})`, onClick: () => push(vSystem(), sysHost) }));
+      b.append(item({ title: 'Versió del sistema', sub: `${VERNAME} (${SYS.tag}, compilació ${BUILD})`, onClick: () => push(vSystem(), sysHost) }));
+      b.append(item({ title: 'Obre el gestor', sub: 'Instal·la una altra versió o torna a una d\'anterior', onClick: openGestor }));
       b.append(item({ title: 'Sobre el dispositiu', onClick: about }));
       b.append(item({ title: 'Com es fa servir', onClick: help }));
-      b.append(item({ title: 'Esborra totes les dades', sub: 'Apps, notes, configuració…', onClick: async () => {
+      b.append(item({ title: 'Esborra totes les dades', sub: 'Apps, notes, configuració… (el sistema es queda)', onClick: async () => {
         if (!await confirm('Vols esborrar totes les apps i totes les dades? No es pot desfer.', 'Sí, esborra-ho', 'No')) return;
-        localStorage.clear(); await caches.delete(PKGCACHE); location.reload();
+        const keep = ['esc.sys', 'esc.vers', 'esc.src'].map(k => [k, localStorage.getItem(k)]);
+        localStorage.clear(); keep.forEach(([k, v]) => v != null && localStorage.setItem(k, v));
+        await caches.delete(PKGCACHE); location.reload();
       } }));
     },
     keys: { center: ['Tria'] },
@@ -506,47 +513,37 @@ function help() {
   info('Com es fa servir', 'Amb el dit: toca les icones, les files i els rètols de baix.\n\nAmb el teclat:\n• Fletxes: mou la selecció\n• OK / Retorn: botó del mig\n• * o tecla esquerra: rètol de l\'esquerra (Opcions, Menú…)\n• # o tecla dreta: rètol de la dreta (Enrere)\n• Enrere / Esborra: torna enrere\n• 1–9 al menú: obre l\'app d\'aquella posició\n\nA la pantalla d\'espera, la tecla dreta canvia el tema.');
 }
 
-/* ───────── actualització del sistema ───────── */
-let swReg = null, swWaiting = null;
+/* ───────── versió del sistema ─────────
+   El sistema no s'actualitza sol: aquí només es consulta si hi ha releases noves i s'obre el gestor per instal·lar-les. */
+const vnum = t => (String(t).match(/\d+/g) || []).map(Number);
+const vcmp = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+function openGestor() { location.href = '../?gestor=1'; }
 function vSystem() {
-  let state = '', remote = null;
+  let state = '', newer = null;
   const check = async () => {
-    state = 'Comprovant…'; show(true);
+    state = 'Consultant les releases…'; newer = null; show(true);
     try {
-      remote = await get('version.json?t=' + Date.now(), { cache: 'no-store' });
-      state = remote.build > BUILD ? '' : 'Ja tens la versió més nova.';
-      if (remote.build > BUILD && swReg) swReg.update().catch(() => {});
+      const rel = (await get(SRC.api + '/releases?per_page=20', { cache: 'no-store' })).filter(r => !r.draft && !r.prerelease);
+      const best = rel.sort((a, b) => vcmp(b.tag_name, a.tag_name))[0];
+      if (best && vcmp(best.tag_name, SYS.tag) > 0) { newer = best; state = ''; } else state = 'Ja tens la versió més nova.';
     } catch (e) { state = 'No s\'ha pogut comprovar: ' + e.message; }
     if (top()?.isSys) show(true);
-  };
-  const apply = () => {
-    if (swWaiting) { swWaiting.postMessage('skip'); state = 'Reiniciant…'; show(true); setTimeout(() => location.reload(), 3000); }
-    else location.reload();
   };
   return {
     title: 'Sistema', isSys: true,
     render(b) {
-      b.append(el('div', { class: 'pad' }, el('div', null, 'Versió instal·lada: ', el('b', null, `${VERNAME} (${BUILD})`)), state ? el('div', { class: 'dim', style: 'margin-top:6px' }, state) : null));
-      b.append(item({ title: 'Comprova si hi ha una versió nova', onClick: check }));
-      if (remote && remote.build > BUILD || swWaiting) {
-        b.append(el('div', { class: 'hdr' }, 'Versió nova' + (remote ? `: ${remote.name} (${remote.build})` : '')));
-        if (remote?.notes) b.append(el('div', { class: 'pad small' }, remote.notes));
-        b.append(item({ title: swWaiting ? 'Instal·la i reinicia' : 'Baixa i reinicia', sub: swWaiting ? 'Ja s\'ha baixat' : 'Es baixarà en segon pla', onClick: apply }));
+      b.append(el('div', { class: 'pad' }, el('div', null, 'Versió desada al mòbil: ', el('b', null, `${VERNAME} (${SYS.tag})`)),
+        el('div', { class: 'small dim' }, `Compilació ${BUILD}${SYS.at ? ' · instal·lada el ' + new Date(SYS.at).toLocaleDateString('ca-ES') : ''}. No canvia fins que n'instal·lis una altra des del gestor.`),
+        state ? el('div', { class: 'dim', style: 'margin-top:6px' }, state) : null));
+      b.append(item({ title: 'Comprova si hi ha una versió nova', sub: 'Consulta les releases del GitHub', onClick: check }));
+      if (newer) {
+        b.append(el('div', { class: 'hdr' }, 'Versió nova: ' + (newer.name || newer.tag_name)));
+        if (newer.body) b.append(el('div', { class: 'pad small', style: 'white-space:pre-wrap' }, newer.body.slice(0, 800)));
       }
+      b.append(item({ title: newer ? 'Obre el gestor per instal·lar-la' : 'Obre el gestor', sub: 'Les teves apps i dades es mantenen', onClick: openGestor }));
     },
     keys: { center: ['Tria'] },
   };
-}
-function watchSW(reg) {
-  swReg = reg;
-  const seen = w => { if (w && navigator.serviceWorker.controller) { swWaiting = w; if (top()?.isSys || stack.length === 1) show(true); } };
-  if (reg.waiting) seen(reg.waiting);
-  reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => w.state === 'installed' && seen(w)); });
-}
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then(watchSW).catch(e => console.warn('SW', e));
-  let reloaded = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (swWaiting && !reloaded) { reloaded = true; location.reload(); } });
 }
 
 /* ───────── arrencada ───────── */

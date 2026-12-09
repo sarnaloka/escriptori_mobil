@@ -1,7 +1,9 @@
-// Prepara la publicació: posa la compilació de version.json a js/sys.js i sw.js,
-// comprova les icones dels paquets i regenera packages/index.json (mides i SHA-256).
+// Prepara la publicació:
+//  · sistema: posa la compilació de system/version.json a system/js/sys.js i genera system/manifest.json
+//    (la llista de fitxers amb mida i SHA-256 que el gestor baixa de cada release);
+//  · paquets: comprova les icones i regenera packages/index.json (el catàleg de la branca main).
 // Ús: node tools/build.mjs
-import { readFileSync, writeFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -9,13 +11,18 @@ import { dirname, join } from 'node:path';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORDER = ['rellotge', 'calculadora', 'notes', 'tasques', 'agenda', 'conversor', 'temps', 'noticies', 'busamb', 'sudoku', 'buscamines', 'serp'];
 
-const ver = JSON.parse(readFileSync(join(root, 'version.json'), 'utf8'));
+const ver = JSON.parse(readFileSync(join(root, 'system/version.json'), 'utf8'));
 const stamp = (f, re, val) => { const p = join(root, f), s = readFileSync(p, 'utf8'), n = s.replace(re, val); if (!re.test(s)) throw new Error(f + ': no hi trobo ' + re); writeFileSync(p, n); };
-stamp('js/sys.js', /export const BUILD = \d+;/, `export const BUILD = ${ver.build};`);
-stamp('js/sys.js', /export const VERNAME = '[^']*';/, `export const VERNAME = '${ver.name}';`);
-stamp('sw.js', /const BUILD = \d+;/, `const BUILD = ${ver.build};`);
+stamp('system/js/sys.js', /export const BUILD = \d+;/, `export const BUILD = ${ver.build};`);
+stamp('system/js/sys.js', /export const VERNAME = '[^']*';/, `export const VERNAME = '${ver.name}';`);
 
 const sha = buf => createHash('sha256').update(buf).digest('hex');
+
+// Manifest del sistema: tots els fitxers de system/ menys els de control
+const walk = d => readdirSync(join(root, d)).flatMap(n => statSync(join(root, d, n)).isDirectory() ? walk(d + '/' + n) : [d + '/' + n]);
+const sysFiles = walk('system').map(f => f.slice('system/'.length)).filter(f => !['manifest.json', 'version.json'].includes(f)).sort((a, b) => (a === 'index.html' ? -1 : b === 'index.html' ? 1 : a.localeCompare(b)));
+const files = sysFiles.map(f => { const b = readFileSync(join(root, 'system', f)); return { path: f, size: b.length, sha256: sha(b) }; });
+writeFileSync(join(root, 'system/manifest.json'), JSON.stringify({ build: ver.build, name: ver.name, notes: ver.notes, files }, null, 1) + '\n');
 const errors = [];
 const packages = [];
 for (const id of ORDER) {
@@ -33,6 +40,7 @@ for (const id of ORDER) {
   packages.push({ id, name: m.name, version: m.version, api: m.api || 1, desc: m.desc, file, size: buf.length, sha256: sha(buf), data: data.length ? data : undefined });
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
-writeFileSync(join(root, 'packages/index.json'), JSON.stringify({ build: ver.build, packages }, null, 1) + '\n');
-console.log(`Sistema ${ver.name} (${ver.build}) · ${packages.length} paquets:`);
+writeFileSync(join(root, 'packages/index.json'), JSON.stringify({ packages }, null, 1) + '\n');
+console.log(`Sistema ${ver.name} (compilació ${ver.build}) · ${files.length} fitxers, ${(files.reduce((a, f) => a + f.size, 0) / 1024).toFixed(0)} kB`);
+console.log(`${packages.length} paquets:`);
 for (const p of packages) console.log(`  ${p.id.padEnd(12)} v${p.version}  ${p.size} B${p.data ? ' + ' + p.data.map(d => d.size).join('+') + ' B de dades' : ''}`);
