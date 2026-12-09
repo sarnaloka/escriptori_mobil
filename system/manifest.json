@@ -1,7 +1,7 @@
 {
- "build": 2,
- "name": "1.1",
- "notes": "Pantalla completa (amaga les barres d'Android). La barra d'estat mostra el Wi-Fi o les dades mòbils (2G/3G/4G), i el percentatge de bateria si l'actives. Tocant-la, o des de Configuració, surt l'Estat del dispositiu: connexió, bateria i pantalla.",
+ "build": 3,
+ "name": "1.2",
+ "notes": "Tema nou Gingerbread (Android 2.3): fons negre, selecció taronja, icones verdes a la barra d'estat i diàlegs al centre. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada i Gingerbread els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Es poden treure les animacions a Configuració.",
  "files": [
   {
    "path": "index.html",
@@ -10,8 +10,13 @@
   },
   {
    "path": "css/sys.css",
-   "size": 15391,
-   "sha256": "0f2c442e76ee1361a3de8df747f7330878fd4c763b71e97b93d576b44c6ff2cb"
+   "size": 24797,
+   "sha256": "b88fbe40d080b05bc3c97a4a4df59e215fb3aef6c00577b0d7a8affc911b8713"
+  },
+  {
+   "path": "fonts/OFL-OpenSans.txt",
+   "size": 4508,
+   "sha256": "9e7f12fafee50a9b4f7b3004c0fa58990805620d9debb0daf7f75de0d3ad5548"
   },
   {
    "path": "fonts/OFL-PixelifySans.txt",
@@ -22,6 +27,16 @@
    "path": "fonts/OFL-VT323.txt",
    "size": 4367,
    "sha256": "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298"
+  },
+  {
+   "path": "fonts/open-sans-latin-400-normal.woff2",
+   "size": 18640,
+   "sha256": "0e44026ad31376af1b56593cd4acb4f353f8e8789c51759e18f64578e4ef296a"
+  },
+  {
+   "path": "fonts/open-sans-latin-700-normal.woff2",
+   "size": 18204,
+   "sha256": "594a622208d1dad5d1dd58aef74f212ce7132d8f0aa5bacea6cfeb86d308c17a"
   },
   {
    "path": "fonts/pixelify-sans-latin-400-normal.woff2",
@@ -40,8 +55,8 @@
   },
   {
    "path": "js/sys.js",
-   "size": 36800,
-   "sha256": "1d612b05b27319ef42f27c71c5ade4f925f99131a45f993a7ce577b0f5e3611d"
+   "size": 39436,
+   "sha256": "303a0dd04bd5039586ff665152d1a4e152e86ac92e9d9de57ee9830a3f7d55a7"
   }
  ]
 }

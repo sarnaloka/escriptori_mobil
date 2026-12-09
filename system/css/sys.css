@@ -1,6 +1,8 @@
-/* Escriptori mòbil — sistema base. Tres temes: bada (TouchWiz), java (S40) i lcd (pantalla verda). */
+/* Escriptori mòbil — sistema base. Quatre temes: bada (TouchWiz), ginger (Android 2.3 Gingerbread), java (S40) i lcd (pantalla verda). */
 @font-face { font-family: "Pixelify"; src: url(../fonts/pixelify-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Pixelify"; src: url(../fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "OpenSansG"; src: url(../fonts/open-sans-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "OpenSansG"; src: url(../fonts/open-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "VT323"; src: url(../fonts/vt323-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -105,7 +107,7 @@ body[data-theme="lcd"] .hdr { color: var(--fg); text-decoration: underline; }
 .item .t span.wrap { white-space: normal; }
 .item .r { font-size: .85em; color: var(--dim); text-align: right; flex: none; }
 body[data-theme="bada"] .item { background: linear-gradient(#ffffff0d, #ffffff03); }
-body[data-theme="bada"] .item:focus { box-shadow: inset 0 1px 0 #ffffff70; border-radius: 6px; margin: 0 4px; padding: 8px 6px; }
+body[data-theme="bada"] .item:focus { box-shadow: inset 0 1px 0 #ffffff70, inset 0 -1px 0 #0004; }
 body[data-theme="java"] .item { background: #fff; border-bottom: 1px dotted var(--line); }
 body[data-theme="lcd"] .item { border-bottom: 1px dashed var(--line); min-height: 36px; padding: 4px 8px; }
 .badge { font-size: .75em; padding: 1px 6px; border-radius: 9px; background: var(--accent); color: #fff; }
@@ -198,3 +200,106 @@ body[data-theme="lcd"] .cell.hl { background: transparent; }
 .item.cur .t b::before { content: "▸ "; color: var(--accent); }
 .cal .d.on { background: var(--sel); color: var(--selfg); }
 .widget.f:focus .t span { color: inherit; opacity: .85; }
+
+/* ═════════ Tema Gingerbread (Android 2.3) ═════════ */
+body[data-theme="ginger"] {
+  --font: "Droid Sans", "OpenSansG", Roboto, sans-serif; --fs: 16px;
+  --bg: #000; --fg: #fff; --dim: #9a9a9a; --line: #2e2e2e;
+  --card: #1b1b1b; --sel: linear-gradient(#ffd25a, #ffa200 55%, #ff8a00); --selfg: #000;
+  --accent: #99cc00; --danger: #ff4b3a; --ok: #99cc00;
+  --bar: linear-gradient(#2b2b2b, #0b0b0b); --barfg: #d6d6d6; --baricon: #99cc00;
+  --title: linear-gradient(#6a6a6a, #4a4a4a 48%, #3a3a3a 52%, #2e2e2e); --titlefg: #fff;
+  --soft: linear-gradient(#444, #222 50%, #161616); --softfg: #fff;
+  --radius: 4px; --cols: 4;
+}
+body[data-theme="ginger"] #status { border-bottom: 1px solid #000; box-shadow: 0 1px 0 #333; }
+body[data-theme="ginger"] #status .sig, body[data-theme="ginger"] #status .wifi, body[data-theme="ginger"] #status .bat, body[data-theme="ginger"] #status .gen { color: var(--baricon); }
+body[data-theme="ginger"] #title { font-weight: 400; font-size: .95em; text-shadow: 0 -1px 0 #000; border-bottom: 1px solid #000; min-height: 30px; padding: 5px 10px; }
+body[data-theme="ginger"] .hdr { background: linear-gradient(#545454, #3a3a3a); color: #eee; text-transform: none; letter-spacing: 0; font-size: .82em; padding: 2px 10px; margin-top: 2px; text-shadow: 0 -1px 0 #000; }
+body[data-theme="ginger"] .item { min-height: 54px; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+body[data-theme="ginger"] .item .t b { font-weight: 400; font-size: 1.08em; }
+body[data-theme="ginger"] .item:focus .t span { color: #3a2400; opacity: 1; }
+body[data-theme="ginger"] .btn, body[data-theme="ginger"] .key { background: linear-gradient(#f4f4f4, #d6d6d6 50%, #c6c6c6); color: #111; border: 1px solid #777; border-radius: 5px; box-shadow: inset 0 1px 0 #fff; }
+body[data-theme="ginger"] .key.op { color: #2a6a00; }
+body[data-theme="ginger"] .field { background: #fff; color: #111; border: 1px solid #888; border-radius: 4px; box-shadow: inset 0 2px 3px #0003; }
+body[data-theme="ginger"] .field:focus { color: #111 !important; background: #fff !important; box-shadow: 0 0 0 2px #ff9a00; border-color: #ff9a00; }
+body[data-theme="ginger"] .label { color: #bbb; }
+body[data-theme="ginger"] #soft { border-top: 1px solid #555; box-shadow: inset 0 1px 0 #ffffff22; }
+body[data-theme="ginger"] #soft button + button { border-left: 1px solid #000; box-shadow: inset 1px 0 0 #ffffff1c; }
+body[data-theme="ginger"] #soft button { font-weight: 400; }
+body[data-theme="ginger"] #toast { background: #262626; color: #fff; border: 1px solid #6c6c6c; border-radius: 5px; box-shadow: 0 2px 10px #000; bottom: 56px; left: 30px; right: 30px; }
+body[data-theme="ginger"] .standby { align-items: flex-start; padding: 26px 16px 10px; }
+body[data-theme="ginger"] .standby .clock { font-size: 76px; font-weight: 400; letter-spacing: -3px; color: #fff; }
+body[data-theme="ginger"] .standby .date { color: #bbb; padding-left: 4px; }
+body[data-theme="ginger"] .widget { background: #ffffff10; border: 1px solid #333; border-radius: 4px; margin: 6px 0 0; }
+body[data-theme="ginger"] .grid { gap: 2px; padding: 10px 4px; }
+body[data-theme="ginger"] .tile { padding: 8px 2px 6px; border-radius: 6px; }
+body[data-theme="ginger"] .tile .ic { width: 48px; height: 48px; filter: drop-shadow(0 2px 2px #000); }
+body[data-theme="ginger"] .tile .lab { font-size: .76em; text-shadow: 0 1px 2px #000; }
+body[data-theme="ginger"] .tile:focus { background: var(--sel) !important; color: #000 !important; }
+body[data-theme="ginger"] .tile:focus .lab { text-shadow: none; }
+body[data-theme="ginger"] .cal .d.today { color: #99cc00; box-shadow: inset 0 0 0 1px #99cc00; }
+body[data-theme="ginger"] .badge { background: #99cc00; color: #000; border-radius: 3px; }
+
+/* ═════════ Finestres flotants (menús i confirmacions) a Bada i Gingerbread ═════════ */
+#screen.has-ov { overflow: hidden; }
+.view.under { position: absolute; left: 0; right: 0; pointer-events: none; }
+.ovbg { position: absolute; inset: 0; background: #000; opacity: .55; }
+.ovwrap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; }
+.sheet { max-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.sheet > .view { min-height: 0; }
+.sheet-t { padding: 9px 12px; font-weight: 700; }
+body[data-theme="bada"] .sheet { background: linear-gradient(#1f3a66f0, #0b1830f5); border: 1px solid #ffffff38; border-radius: 14px; box-shadow: 0 -4px 24px #000c, inset 0 1px 0 #ffffff40; }
+body[data-theme="bada"] .sheet-t { text-align: center; border-bottom: 1px solid #ffffff22; text-shadow: 0 1px 1px #000; }
+body[data-theme="bada"] .sheet .item:last-child { border-bottom: 0; }
+body[data-theme="ginger"] .ovwrap { justify-content: center; padding: 18px; }
+body[data-theme="ginger"] .sheet { background: #242424; border: 1px solid #7a7a7a; border-radius: 4px; box-shadow: 0 0 0 1px #000, 0 6px 20px #000; }
+body[data-theme="ginger"] .sheet-t { background: linear-gradient(#5e5e5e, #3e3e3e); border-bottom: 1px solid #000; font-weight: 400; font-size: 1.05em; text-shadow: 0 -1px 0 #000; }
+body[data-theme="ginger"] .sheet .item { min-height: 48px; }
+
+/* ═════════ Animacions (només amb body.anim; cada tema té les seves) ═════════ */
+.colon { display: inline-block; }
+body.anim[data-theme="lcd"] .standby .colon, body.anim[data-theme="java"] .standby .colon { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+body.anim .ovbg { animation: fadein .2s ease-out; }
+@keyframes fadein { from { opacity: 0; } }
+
+/* Bada: les pantalles llisquen i els menús pugen des de baix; les icones surten amb un rebot */
+body.anim[data-theme="bada"] .view.fwd { animation: bada-fwd .26s cubic-bezier(.2,.8,.2,1); }
+body.anim[data-theme="bada"] .view.back { animation: bada-back .26s cubic-bezier(.2,.8,.2,1); }
+@keyframes bada-fwd { from { transform: translateX(36%); opacity: 0; } }
+@keyframes bada-back { from { transform: translateX(-28%); opacity: 0; } }
+body.anim[data-theme="bada"] .ovwrap.fwd .sheet { animation: bada-sheet .26s cubic-bezier(.2,.9,.25,1.05); }
+@keyframes bada-sheet { from { transform: translateY(105%); } }
+body.anim[data-theme="bada"] .view.fwd .tile, body.anim[data-theme="bada"] .view.back .tile { animation: bada-tile .34s cubic-bezier(.3,1.5,.5,1) backwards; animation-delay: calc(var(--i, 0) * 22ms); }
+@keyframes bada-tile { from { transform: scale(.4); opacity: 0; } }
+body.anim[data-theme="bada"] .view.back .widget, body.anim[data-theme="bada"] .view.fwd .widget { animation: bada-fwd .3s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 50ms); }
+body.anim[data-theme="bada"] .f:active { transform: scale(.97); transition: transform .08s; }
+body.anim[data-theme="bada"] #toast.in { animation: bada-toast .25s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes bada-toast { from { transform: translateY(24px) scale(.95); opacity: 0; } }
+
+/* Gingerbread: zoom d'activitat d'Android 2.3 i diàlegs que apareixen al centre */
+body.anim[data-theme="ginger"] .view.fwd { animation: gb-fwd .2s ease-out; }
+body.anim[data-theme="ginger"] .view.back { animation: gb-back .2s ease-out; }
+@keyframes gb-fwd { from { transform: scale(.88); opacity: 0; } }
+@keyframes gb-back { from { transform: scale(1.08); opacity: 0; } }
+body.anim[data-theme="ginger"] .ovwrap.fwd .sheet { animation: gb-dialog .16s ease-out; }
+@keyframes gb-dialog { from { transform: scale(.9); opacity: 0; } }
+body.anim[data-theme="ginger"] .view.fwd .tile, body.anim[data-theme="ginger"] .view.back .tile { animation: gb-tile .28s ease-out backwards; animation-delay: calc(var(--i, 0) * 15ms); }
+@keyframes gb-tile { from { transform: translateY(14px); opacity: 0; } }
+body.anim[data-theme="ginger"] #toast.in { animation: fadein .25s ease-out; }
+body.anim[data-theme="ginger"] .item:active, body.anim[data-theme="ginger"] .tile:active { background: var(--sel); color: #000; }
+
+/* Java: cortina de dalt a baix a batzegades, icones que apareixen a cops */
+body.anim[data-theme="java"] .view.fwd { animation: java-wipe .22s steps(5); }
+body.anim[data-theme="java"] .view.back { animation: java-wipe-up .22s steps(5); }
+@keyframes java-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes java-wipe-up { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+body.anim[data-theme="java"] .view.fwd .tile { animation: java-pop .2s steps(3) backwards; animation-delay: calc(var(--i, 0) * 30ms); }
+@keyframes java-pop { from { transform: scale(0); } }
+body.anim[data-theme="java"] #toast.in { animation: java-pop .15s steps(3); }
+
+/* LCD: la pantalla verda «fantasma» una mica en canviar, com els cristalls líquids lents */
+body.anim[data-theme="lcd"] .view.fwd, body.anim[data-theme="lcd"] .view.back { animation: lcd-ghost .24s steps(3); }
+@keyframes lcd-ghost { 0% { opacity: .15; } 50% { opacity: .55; } 100% { opacity: 1; } }
+body.anim[data-theme="lcd"] #toast.in { animation: lcd-ghost .2s steps(2); }

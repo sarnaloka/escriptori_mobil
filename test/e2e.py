@@ -79,7 +79,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500); shot(page, '04_paquets_instal')
     key(page, 'Escape', 'Escape'); page.wait_for_timeout(300); shot(page, '05_espera_ginys')
 
-    for th in ['bada', 'java', 'lcd']:
+    for th in ['bada', 'ginger', 'java', 'lcd']:
         page.evaluate(f'esc.settings.theme="{th}"; localStorage["esc.cfg"]=JSON.stringify(esc.settings); document.body.dataset.theme="{th}"')
         while page.evaluate('esc.stack.length') > 1: key(page, 'Escape')
         key(page, 'F1', 'ArrowRight', 'ArrowDown'); shot(page, f'06_menu_{th}')
@@ -105,6 +105,17 @@ with sync_playwright() as p:
     openapp(3); key(page, 'Enter'); page.keyboard.type('Comprar pa\nI llet de civada'); shot(page, '13_nota_edita'); key(page, 'Enter' if False else 'Escape')
     page.wait_for_timeout(300); shot(page, '14_notes')
     if 'Comprar pa' not in page.inner_text('#screen'): errors.append('notes: la nota no s\'ha desat')
+    # Menú d'opcions flotant (Bada) i diàleg de Gingerbread
+    key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14b_menu_flotant_bada')
+    if not page.locator('.sheet').count(): errors.append('bada: el menú no surt flotant')
+    key(page, 'Escape')
+    page.evaluate('document.body.dataset.theme="ginger"; esc.settings.theme="ginger"')
+    key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14c_dialeg_ginger'); key(page, 'Escape')
+    page.evaluate('document.body.dataset.theme="java"; esc.settings.theme="java"')
+    key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14d_menu_java')
+    if page.locator('.sheet').count(): errors.append('java: el menú hauria d\'ocupar tota la pantalla')
+    key(page, 'Escape')
+    page.evaluate('document.body.dataset.theme="bada"; esc.settings.theme="bada"')
     # 4 Tasques
     openapp(4); key(page, 'Enter'); page.keyboard.type('Trucar a la Marta'); key(page, 'Enter'); page.wait_for_timeout(300)
     key(page, 'Enter'); page.keyboard.type('Regar les plantes'); key(page, 'Enter'); page.wait_for_timeout(300)
@@ -137,7 +148,10 @@ with sync_playwright() as p:
     # Serp
     page.evaluate('esc.back(); esc.openApp("serp")'); page.wait_for_timeout(300); key(page, 'ArrowDown'); page.wait_for_timeout(1500); key(page, 'ArrowRight'); page.wait_for_timeout(600); shot(page, '31_serp')
     page.evaluate('document.body.dataset.theme="lcd"'); page.wait_for_timeout(500); shot(page, '32_serp_lcd')
-    page.evaluate('document.body.dataset.theme="java"'); page.evaluate('esc.back(); esc.openApp("temps")'); page.wait_for_timeout(800); shot(page, '33_temps_java')
+    page.evaluate('document.body.dataset.theme="ginger"; esc.settings.theme="ginger"'); page.evaluate('esc.back(); esc.openApp("noticies")'); page.wait_for_timeout(500); shot(page, '32b_noticies_ginger')
+    page.evaluate('esc.back(); esc.openApp("calculadora")'); page.wait_for_timeout(400); shot(page, '32c_calc_ginger')
+    page.evaluate('esc.back(); esc.openApp("agenda")'); page.wait_for_timeout(400); shot(page, '32d_agenda_ginger')
+    page.evaluate('document.body.dataset.theme="java"; esc.settings.theme="java"'); page.evaluate('esc.back(); esc.openApp("temps")'); page.wait_for_timeout(800); shot(page, '33_temps_java')
     page.evaluate('esc.back(); esc.openApp("calculadora")'); page.wait_for_timeout(300); shot(page, '34_calc_java')
     page.evaluate('document.body.dataset.theme="lcd"'); page.evaluate('esc.back(); esc.openApp("tasques")'); page.wait_for_timeout(300); shot(page, '35_tasques_lcd')
     page.evaluate('esc.back(); esc.openApp("config")'); page.wait_for_timeout(300); shot(page, '36_config_lcd')

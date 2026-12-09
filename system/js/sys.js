@@ -2,8 +2,8 @@
    Pantalla d'espera, escriptori, gestor de paquets, Configuració i actualitzacions.
    El gestor (../) desa aquest sistema al mòbil; només canvia quan s'hi instal·la una altra release.
    Els paquets van a part: són mòduls ES (packages/<id>.js) del catàleg de la branca main, es desen a la memòria cau i s'importen. */
-export const BUILD = 2;
-export const VERNAME = '1.1';
+export const BUILD = 3;
+export const VERNAME = '1.2';
 export const API = 1;
 
 /* ───────── utilitats ───────── */
@@ -79,7 +79,7 @@ const stack = [];
 const mods = new Map();          // id → mòdul carregat
 let catalog = ls.get('esc.catalog', null);
 let installed = ls.get('esc.inst', {});
-let settings = Object.assign({ theme: 'bada', op: 'Escriptori', nums: true, pct: false }, ls.get('esc.cfg', {}));
+let settings = Object.assign({ theme: 'bada', op: 'Escriptori', nums: true, pct: false, anim: true }, ls.get('esc.cfg', {}));
 const saveSettings = () => ls.set('esc.cfg', settings);
 const PKGCACHE = 'esc-pkgs';
 // D'on surten el catàleg de paquets i la llista de releases (ho desa el gestor)
@@ -87,15 +87,21 @@ const SRC = ls.get('esc.src', { raw: 'https://raw.githubusercontent.com/sarnalok
 const PKGURL = SRC.raw + 'main/packages/';
 const SYS = ls.get('esc.sys', { tag: 'dev', build: BUILD, name: VERNAME });   // versió desada pel gestor
 
+const POPUP = new Set(['bada', 'ginger']);   // temes amb menús flotants (a Java i LCD ocupen tota la pantalla, com als originals)
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const anim = () => settings.anim !== false && !reduced.matches;
 function applyTheme() {
+  if (!THEMES[settings.theme]) settings.theme = 'bada';
   document.body.dataset.theme = settings.theme;
-  $('meta[name="theme-color"]').content = { bada: '#0b1830', java: '#1e4fa8', lcd: '#c7f0d8' }[settings.theme];
+  document.body.classList.toggle('anim', anim());
+  $('meta[name="theme-color"]').content = { bada: '#0b1830', java: '#1e4fa8', lcd: '#c7f0d8', ginger: '#000000' }[settings.theme];
   $('#st-op').textContent = settings.op;
 }
 
 let toastT;
 export function toast(msg, ms = 2400) {
   toastEl.textContent = msg; toastEl.hidden = false;
+  toastEl.classList.remove('in'); void toastEl.offsetWidth; toastEl.classList.add('in');
   clearTimeout(toastT); toastT = setTimeout(() => (toastEl.hidden = true), ms);
 }
 
@@ -175,14 +181,21 @@ function top() { return stack[stack.length - 1]; }
 function focusables() { return [...screen.querySelectorAll('.f')].filter(e => !e.disabled && e.offsetParent !== null); }
 function focusIndex() { return focusables().indexOf(document.activeElement); }
 
-function show(keep) {
+function show(keep, dir) {
   const v = top();
   const idx = keep ? focusIndex() : (v._fi ?? -1), sc = keep ? screen.scrollTop : (v._sc ?? 0);
   clearInterval(timer); timer = null;
   screen.textContent = '';
-  const body = el('div', { class: 'view ' + (v.cls || '') });
-  screen.append(body);
-  titleEl.textContent = v.title || '';
+  const ov = v.overlay && v._under && POPUP.has(settings.theme);
+  const body = el('div', { class: 'view ' + (v.cls || '') + (dir && anim() && !ov ? ' ' + dir : '') });
+  screen.classList.toggle('has-ov', !!ov);
+  if (ov) {   // finestra flotant sobre una còpia quieta de la pantalla d'abans
+    screen.append(v._under, el('div', { class: 'ovbg' }), el('div', { class: 'ovwrap' + (dir && anim() ? ' fwd' : '') }, el('div', { class: 'sheet' }, v.title ? el('div', { class: 'sheet-t' }, v.title) : null, body)));
+    titleEl.textContent = v._underTitle || '';
+  } else {
+    screen.append(body);
+    titleEl.textContent = v.title || '';
+  }
   v.render(body, v.h);
   setKeys(v.keys);
   const fs = focusables();
@@ -193,6 +206,7 @@ function show(keep) {
   if (want) want.focus({ preventScroll: true }); else screen.focus({ preventScroll: true });
   screen.scrollTop = sc;
   if (document.activeElement && document.activeElement !== screen) document.activeElement.scrollIntoView({ block: 'nearest' });
+  if (keep === 'boot' || (dir && anim())) body.querySelectorAll('.tile, .widget').forEach((t, i) => t.style.setProperty('--i', i));
   if (v.every) timer = setInterval(() => { if (top() === v) v.every[1](); }, v.every[0]);
 }
 function setKeys(k = {}) {
@@ -200,20 +214,33 @@ function setKeys(k = {}) {
   v._keys = Object.assign({ center: ['Selecciona'], right: stack.length > 1 ? ['Enrere'] : null }, k);
   for (const s of ['left', 'center', 'right']) sk[s[0]].textContent = v._keys[s]?.[0] || '';
 }
+function snapshot() {   // còpia quieta de la pantalla actual, per posar-la sota una finestra flotant
+  const cur = top();
+  if (cur?._under && screen.classList.contains('has-ov')) return [cur._under, cur._underTitle];
+  const src = screen.querySelector(':scope > .view'); if (!src) return [null, ''];
+  const c = src.cloneNode(true);
+  const from = src.querySelectorAll('canvas'), to = c.querySelectorAll('canvas');
+  to.forEach((cv, i) => { try { cv.getContext('2d').drawImage(from[i], 0, 0); } catch {} });
+  c.querySelectorAll('.f, [tabindex], [autofocus]').forEach(e => { e.classList.remove('f'); e.removeAttribute('tabindex'); e.removeAttribute('autofocus'); });
+  c.classList.remove('fwd', 'back'); c.classList.add('under');
+  c.style.top = -screen.scrollTop + 'px';
+  return [c, titleEl.textContent];
+}
 function push(view, h) {
   const cur = top();
   if (cur) { cur._fi = focusIndex(); cur._sc = screen.scrollTop; }
+  if (view.overlay) [view._under, view._underTitle] = snapshot();
   view.h = h || cur?.h || sysHost;
   stack.push(view);
   if (stack.length > 1 && !guarded) { history.pushState({ g: 1 }, ''); guarded = true; }
-  show();
+  show(false, cur ? 'fwd' : null);
 }
 function pop() {
   if (stack.length <= 1) return;
   const v = stack.pop();
   clearInterval(timer);
   v.onClose?.();
-  show();
+  show(false, v.overlay && POPUP.has(settings.theme) ? null : 'back');
 }
 function back() {
   const v = top();
@@ -226,7 +253,7 @@ addEventListener('popstate', () => {
   if (stack.length > 1) back();
   if (stack.length > 1 && !guarded) { history.pushState({ g: 1 }, ''); guarded = true; }
 });
-function home() { while (stack.length > 1) { const v = stack.pop(); v.onClose?.(); } show(); }
+function home() { while (stack.length > 1) { const v = stack.pop(); v.onClose?.(); } show(false, 'back'); }
 
 function soft(which) {
   const k = top()._keys?.[which];
@@ -307,7 +334,7 @@ function menu(title, options) {
   return new Promise(res => {
     let chosen = null;
     push({
-      title,
+      title, overlay: true,
       render(b) { options.filter(Boolean).forEach(o => b.append(item({ title: o.label, sub: o.sub, onClick: () => { chosen = o; pop(); } }))); },
       keys: { center: ['Tria'], right: ['Cancel·la'] },
       onClose() { const under = stack[stack.length - 1]; res(chosen); setTimeout(() => { chosen?.fn?.(); if (top() === under) show(true); }); },
@@ -336,7 +363,7 @@ function confirm(text, yes = 'Sí', no = 'No') {
   return new Promise(res => {
     let out = false;
     push({
-      title: 'Confirmació',
+      title: 'Confirmació', overlay: true,
       render(b) {
         b.append(el('div', { class: 'pad' }, text));
         b.append(item({ title: yes, onClick: () => { out = true; pop(); } }), item({ title: no, onClick: () => pop() }));
@@ -438,7 +465,7 @@ function vStandby() {
     render(b) {
       const d = new Date();
       const box = el('div', { class: 'standby' },
-        el('div', { class: 'clock' }, fmt.time(d)),
+        el('div', { class: 'clock' }, fmt.pad2(d.getHours()), el('span', { class: 'colon' }, ':'), fmt.pad2(d.getMinutes())),
         el('div', { class: 'date' }, fmt.date(d)));
       const wid = el('div', { class: 'wid' });
       box.append(wid);
@@ -461,11 +488,11 @@ function widget({ title, sub, icon, onClick }) {
   return el('div', { class: 'widget f', tabindex: -1, onclick: onClick, onfocus: () => lab(true), onblur: () => lab(false) }, icon ? pix(icon, 28) : null, el('div', { class: 't' }, el('b', null, title), el('span', null, sub || '')));
 }
 function cycleTheme() {
-  const t = ['bada', 'java', 'lcd'];
+  const t = Object.keys(THEMES);
   settings.theme = t[(t.indexOf(settings.theme) + 1) % t.length]; saveSettings(); applyTheme(); show(true);
   toast('Tema: ' + THEMES[settings.theme]);
 }
-const THEMES = { bada: 'Bada (TouchWiz)', java: 'Java (S40)', lcd: 'Pantalla LCD' };
+var THEMES = { bada: 'Bada (TouchWiz)', ginger: 'Gingerbread (Android 2.3)', java: 'Java (S40)', lcd: 'Pantalla LCD' };
 
 /* ───────── escriptori ───────── */
 function apps() {
@@ -477,13 +504,13 @@ function apps() {
 function vDesktop(openN) {
   const list = apps();
   if (openN) setTimeout(() => list[openN - 1] && openApp(list[openN - 1].id));
-  const showName = () => { const a = document.activeElement; if (settings.theme !== 'bada') titleEl.textContent = a?.dataset.name || 'Menú'; };
+  const showName = () => { const a = document.activeElement; if (settings.theme === 'java' || settings.theme === 'lcd') titleEl.textContent = a?.dataset.name || 'Menú'; };
   return {
     title: 'Menú',
     render(b) {
       const g = el('div', { class: 'grid' });
       list.forEach((a, i) => {
-        const ic = el('div', { class: 'ic', style: a.icon?.bg ? '--tc:' + a.icon.bg : '' }, a.icon ? pix(a.icon, settings.theme === 'bada' ? 34 : 44) : null, settings.nums && i < 9 ? el('span', { class: 'num' }, i + 1) : null);
+        const ic = el('div', { class: 'ic', style: a.icon?.bg ? '--tc:' + a.icon.bg : '' }, a.icon ? pix(a.icon, { bada: 34, ginger: 40 }[settings.theme] || 44) : null, settings.nums && i < 9 ? el('span', { class: 'num' }, i + 1) : null);
         g.append(el('div', { class: 'tile f', tabindex: -1, 'data-name': a.name, onclick: () => openApp(a.id), onfocus: showName }, ic, el('div', { class: 'lab' }, a.name)));
       });
       b.append(g);
@@ -547,6 +574,7 @@ function vSettings() {
       b.append(el('div', { class: 'hdr' }, 'Pantalla'));
       b.append(item({ title: 'Tema', sub: THEMES[settings.theme], onClick: () => menu('Tema', Object.entries(THEMES).map(([k, n]) => ({ label: (settings.theme === k ? '● ' : '○ ') + n, fn: () => { settings.theme = k; saveSettings(); applyTheme(); show(true); } }))) }));
       b.append(item({ title: 'Nom a la barra d\'estat', sub: settings.op, onClick: async () => { const v = await ask('Nom a la barra d\'estat', settings.op); if (v != null) { settings.op = v.trim() || 'Escriptori'; saveSettings(); applyTheme(); show(true); } } }));
+      b.append(item({ title: 'Animacions', sub: reduced.matches ? 'El sistema demana reduir el moviment' : 'Transicions, finestres i icones', right: settings.anim !== false ? 'Sí' : 'No', onClick: () => { settings.anim = settings.anim === false; saveSettings(); applyTheme(); show(true); } }));
       b.append(item({ title: 'Percentatge de bateria', sub: 'A la barra d\'estat', right: settings.pct ? 'Sí' : 'No', onClick: () => { settings.pct = !settings.pct; saveSettings(); tickStatus(); show(true); } }));
       if (!standalone()) b.append(item({ title: 'Pantalla completa al navegador', sub: 'L\'app instal·lada sempre s\'obre a pantalla completa', right: settings.full !== false ? 'Sí' : 'No', onClick: () => { settings.full = settings.full === false; saveSettings(); if (settings.full) goFull(); else if (document.fullscreenElement) document.exitFullscreen(); show(true); } }));
       b.append(item({ title: 'Números a les icones', sub: 'Obre una app prement 1–9 al menú', right: settings.nums ? 'Sí' : 'No', onClick: () => { settings.nums = !settings.nums; saveSettings(); show(true); } }));
@@ -610,6 +638,7 @@ function vSystem() {
 
 /* ───────── arrencada ───────── */
 applyTheme();
+reduced.addEventListener?.('change', applyTheme);
 push(vStandby(), sysHost);
 loadAll().then(() => { if (stack.length === 1) show(true); });
 if (navigator.onLine) fetchCatalog().then(() => stack.length === 1 && show(true)).catch(() => {});

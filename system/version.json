@@ -1,5 +1,5 @@
 {
- "build": 2,
- "name": "1.1",
- "notes": "Pantalla completa (amaga les barres d'Android). La barra d'estat mostra el Wi-Fi o les dades mòbils (2G/3G/4G), i el percentatge de bateria si l'actives. Tocant-la, o des de Configuració, surt l'Estat del dispositiu: connexió, bateria i pantalla."
+ "build": 3,
+ "name": "1.2",
+ "notes": "Tema nou Gingerbread (Android 2.3): fons negre, selecció taronja, icones verdes a la barra d'estat i diàlegs al centre. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada i Gingerbread els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Es poden treure les animacions a Configuració."
 }
