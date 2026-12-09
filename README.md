@@ -8,10 +8,14 @@ No és oficial ni té relació amb Samsung, Nokia, Sony Ericsson ni l'AMB.
 
 - **Pantalla d'espera** amb rellotge i ginys de les apps (temps, tasques, agenda, notes…).
 - **Menú** amb la graella d'apps. Les tecles 1–9 obren l'app d'aquella posició.
-- **Tres temes**, canviables des de Configuració o amb la tecla dreta a la pantalla d'espera:
-  - **Bada**: el TouchWiz del Wave, amb icones brillants i degradats.
-  - **Java**: un Series 40, amb lletra de píxels i el nom de l'app a dalt.
-  - **LCD**: una pantalla verda monocroma, com la de la Serp.
+- **Cinc temes**, canviables des de Configuració o amb la tecla dreta a la pantalla d'espera:
+  - **Bada**: el TouchWiz del Wave, amb icones brillants, pantalles que llisquen i menús que pugen des de baix.
+  - **Gingerbread**: l'Android 2.3, amb fons negre, selecció taronja i diàlegs al centre. La barra d'estat porta les icones
+    originals de l'AOSP (vegeu `system/img/gb/LLEGEIX.txt`).
+  - **Xperia 2011**: negre amb reflexos blaus i selecció platejada (gràfics propis).
+  - **Java**: un Series 40, amb lletra de píxels, el nom de l'app a dalt i transicions a batzegades.
+  - **LCD**: una pantalla verda monocroma, com la de la Serp, amb l'efecte fantasma del cristall líquid.
+  Les animacions es poden treure a Configuració.
 - **Tàctil i teclat**: tot es pot fer amb el dit o amb les tecles.
   - Les fletxes mouen la selecció i OK prem el botó del mig.
   - `*` o la tecla esquerra fan l'acció de l'esquerra, i `#` o la tecla dreta, la de la dreta.
@@ -103,4 +107,5 @@ python3 -m http.server 8765 &
 python3 test/e2e.py      # captures a /tmp/shots; el GitHub se simula amb els fitxers locals
 ```
 
-Les lletres Pixelify Sans i VT323 són de llicència SIL OFL (vegeu `fonts/`).
+Les lletres Pixelify Sans, VT323 i Open Sans són de llicència SIL OFL (vegeu `system/fonts/`).
+Les icones de la barra d'estat del tema Gingerbread són de l'Android Open Source Project (Apache 2.0, vegeu `system/img/gb/`).

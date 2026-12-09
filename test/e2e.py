@@ -79,7 +79,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(500); shot(page, '04_paquets_instal')
     key(page, 'Escape', 'Escape'); page.wait_for_timeout(300); shot(page, '05_espera_ginys')
 
-    for th in ['bada', 'ginger', 'java', 'lcd']:
+    for th in ['bada', 'ginger', 'xperia', 'java', 'lcd']:
         page.evaluate(f'esc.settings.theme="{th}"; localStorage["esc.cfg"]=JSON.stringify(esc.settings); document.body.dataset.theme="{th}"')
         while page.evaluate('esc.stack.length') > 1: key(page, 'Escape')
         key(page, 'F1', 'ArrowRight', 'ArrowDown'); shot(page, f'06_menu_{th}')
@@ -111,6 +111,8 @@ with sync_playwright() as p:
     key(page, 'Escape')
     page.evaluate('document.body.dataset.theme="ginger"; esc.settings.theme="ginger"')
     key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14c_dialeg_ginger'); key(page, 'Escape')
+    page.evaluate('document.body.dataset.theme="xperia"; esc.settings.theme="xperia"')
+    key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14e_dialeg_xperia'); key(page, 'Escape')
     page.evaluate('document.body.dataset.theme="java"; esc.settings.theme="java"')
     key(page, 'F1'); page.wait_for_timeout(350); shot(page, '14d_menu_java')
     if page.locator('.sheet').count(): errors.append('java: el menú hauria d\'ocupar tota la pantalla')
@@ -151,6 +153,9 @@ with sync_playwright() as p:
     page.evaluate('document.body.dataset.theme="ginger"; esc.settings.theme="ginger"'); page.evaluate('esc.back(); esc.openApp("noticies")'); page.wait_for_timeout(500); shot(page, '32b_noticies_ginger')
     page.evaluate('esc.back(); esc.openApp("calculadora")'); page.wait_for_timeout(400); shot(page, '32c_calc_ginger')
     page.evaluate('esc.back(); esc.openApp("agenda")'); page.wait_for_timeout(400); shot(page, '32d_agenda_ginger')
+    if not page.evaluate('document.querySelector("#gb-bat").naturalWidth > 0 && document.querySelector("#gb-sig").naturalWidth > 0'): errors.append('ginger: no es veuen les icones AOSP')
+    page.evaluate('document.body.dataset.theme="xperia"; esc.settings.theme="xperia"'); page.evaluate('esc.back(); esc.openApp("temps")'); page.wait_for_timeout(500); shot(page, '32e_temps_xperia')
+    page.evaluate('esc.back(); esc.openApp("tasques")'); page.wait_for_timeout(400); shot(page, '32f_tasques_xperia')
     page.evaluate('document.body.dataset.theme="java"; esc.settings.theme="java"'); page.evaluate('esc.back(); esc.openApp("temps")'); page.wait_for_timeout(800); shot(page, '33_temps_java')
     page.evaluate('esc.back(); esc.openApp("calculadora")'); page.wait_for_timeout(300); shot(page, '34_calc_java')
     page.evaluate('document.body.dataset.theme="lcd"'); page.evaluate('esc.back(); esc.openApp("tasques")'); page.wait_for_timeout(300); shot(page, '35_tasques_lcd')

@@ -1,17 +1,17 @@
 {
  "build": 3,
  "name": "1.2",
- "notes": "Tema nou Gingerbread (Android 2.3): fons negre, selecció taronja, icones verdes a la barra d'estat i diàlegs al centre. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada i Gingerbread els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Es poden treure les animacions a Configuració.",
+ "notes": "Dos temes nous. Gingerbread (Android 2.3): fons negre, selecció taronja, diàlegs al centre i la barra d'estat amb les icones originals de l'Android 2.3 (AOSP), amb l'animació de càrrega de la bateria. Xperia 2011: negre amb reflexos blaus, selecció platejada i icones que s'encenen. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Xperia s'esvaeixen; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada, Gingerbread i Xperia els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Les animacions es poden treure a Configuració.",
  "files": [
   {
    "path": "index.html",
-   "size": 1733,
-   "sha256": "f296cdd7b628788cdc6f4be5d5b6a36f214211df7c859bdc1753a9c586a7acc9"
+   "size": 1872,
+   "sha256": "bcd86dcb099424d4431da4bc4ede8c3fbdf7d9dcc8f27990b874d80fe76e5035"
   },
   {
    "path": "css/sys.css",
-   "size": 24797,
-   "sha256": "b88fbe40d080b05bc3c97a4a4df59e215fb3aef6c00577b0d7a8affc911b8713"
+   "size": 30080,
+   "sha256": "7f2e468fc761071c4985ef63b06b73420576b38638538e6550cd01edf029fcac"
   },
   {
    "path": "fonts/OFL-OpenSans.txt",
@@ -54,9 +54,164 @@
    "sha256": "8ddbebcc1048154132e1d78eb9b1f7850bca1b7d857035ccf1cb4318ebc615b6"
   },
   {
+   "path": "img/gb/LLEGEIX.txt",
+   "size": 498,
+   "sha256": "19278abfd20cae9d63a006b9f9b81cb1d7e4b54e1860a90513c23d49dbe4310d"
+  },
+  {
+   "path": "img/gb/NOTICE-AOSP.txt",
+   "size": 16676,
+   "sha256": "0a5833b5d1fabbbe21e5df1b52c88c615a4e57ba9d7dde89520af9bf270e399c"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_0.png",
+   "size": 826,
+   "sha256": "994b03514971ec56231474a69c33f544fa01b80041657c272d7a3a401790a71a"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_10.png",
+   "size": 457,
+   "sha256": "7e2e4e3d1ddea290157e380b72a2e00710cac10de42c00bbf4ec6f1a60706a14"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_100.png",
+   "size": 788,
+   "sha256": "ae68246e16d6350044dd8d4ca905f3da59d5d68dae54a3f58cc6dda09e094fb8"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_20.png",
+   "size": 477,
+   "sha256": "0c2318360d7f31063737c4fb6780a01d0ac2206c8b5fdc51c9c4329a43cd3b25"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_40.png",
+   "size": 516,
+   "sha256": "badf441be02a0a97555d31c0fab910b77278393831715e4a1897326795361186"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_60.png",
+   "size": 514,
+   "sha256": "b7e68ff0b66051101493bc04cdafee35f8699fcbb5e4047b80f7a8c1ffa40e58"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_80.png",
+   "size": 511,
+   "sha256": "347208dddda69c818cce83a177912c3c42c2966bff2d4d44a7f0fbe6df0499d7"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim0.png",
+   "size": 795,
+   "sha256": "3232c962f45c0169b33e7ddae08a63ba37d4ece278c9669ea0f6273725938094"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim1.png",
+   "size": 803,
+   "sha256": "fb7fe97fe4a39770204784119ed971c8a2375a293418c4b92227baa2200aa41f"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim2.png",
+   "size": 867,
+   "sha256": "ab097c752dd6b80865a563d663ad7840e25ba8f0fa6e3d16f08e4510f72c2a21"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim3.png",
+   "size": 899,
+   "sha256": "3416dab681c99c3711c87b6256680808191270a810eb39ad2fc2a85019a3f356"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim4.png",
+   "size": 911,
+   "sha256": "7f127b2e4869428adb384bf96dffa4db0d1fcabfb6a5aeca658a5724df478c3b"
+  },
+  {
+   "path": "img/gb/stat_sys_battery_charge_anim5.png",
+   "size": 900,
+   "sha256": "b9d741d7d2b08fe01cc2a9329ef3630d600f69fd61b122c4cb48847de101fe53"
+  },
+  {
+   "path": "img/gb/stat_sys_data_connected_3g.png",
+   "size": 1732,
+   "sha256": "a2db5a78ca2729cd414c83c8830c9439bb537e6549d320b0667aadbad16acfe9"
+  },
+  {
+   "path": "img/gb/stat_sys_data_connected_4g.png",
+   "size": 1698,
+   "sha256": "22932ccc96c0c980c6a13851d2568d82fd756a5697d0dd28a0f98d93a6a4a0bf"
+  },
+  {
+   "path": "img/gb/stat_sys_data_connected_e.png",
+   "size": 1581,
+   "sha256": "1ecc9446b5516df80f78da962ee4685ac2b9111b8034d4747f0addedd48d7318"
+  },
+  {
+   "path": "img/gb/stat_sys_data_connected_g.png",
+   "size": 1599,
+   "sha256": "8f042f0beca5b3d638a4d15cff1589b78b46fce57f37c9f5ca06c61ea9787471"
+  },
+  {
+   "path": "img/gb/stat_sys_data_connected_h.png",
+   "size": 1557,
+   "sha256": "9affb09b1ff64ced7b5d07dc3406c7549b84e5cf40e160aae4c7e1ac0d963d1f"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_0.png",
+   "size": 1188,
+   "sha256": "78753ba56620169ab5436d7c40e20d6cbe8496c3a4bfe4b86b679abc6ca97c22"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_1.png",
+   "size": 1545,
+   "sha256": "a370aa2329937aef14fd6d2a991cf935df252eedf69dcf99b0e5c5869f81419a"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_2.png",
+   "size": 1746,
+   "sha256": "aaf55f19f1fac3312605011942153abd26b8ac64662e5d7a7c55ad7a233c2d4f"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_3.png",
+   "size": 1832,
+   "sha256": "a5bf045bae86f2e08e5ed7dafc71913537b2bf71397f8e0f82e4fb9a2a252e2f"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_4.png",
+   "size": 1890,
+   "sha256": "fd338d706a2938e2b195744bd25dc8d8580f87d7e7c5b633ebd4f8f95c5147ec"
+  },
+  {
+   "path": "img/gb/stat_sys_signal_null.png",
+   "size": 489,
+   "sha256": "bab117e69afdc1a793ad075a37d3f8ddb592c5be2972485dda02cb86ba1ebf7c"
+  },
+  {
+   "path": "img/gb/stat_sys_wifi_signal_0.png",
+   "size": 4232,
+   "sha256": "0b3325bf9df7822cbcc071d9b31d43314d268a1e2839b49600bd4d98f8e9ed3e"
+  },
+  {
+   "path": "img/gb/stat_sys_wifi_signal_1.png",
+   "size": 1331,
+   "sha256": "4a6434dc68b50a7b0400c367ba774bb0bea55a8574b78869aeecafda7db8b88c"
+  },
+  {
+   "path": "img/gb/stat_sys_wifi_signal_2.png",
+   "size": 4643,
+   "sha256": "7753e9e26d351a4881968810719b6434cd49643dc5450f9b688a83d0e5355e06"
+  },
+  {
+   "path": "img/gb/stat_sys_wifi_signal_3.png",
+   "size": 4874,
+   "sha256": "7ea7689a76236fa6122821c1161b656e4985dc9de173c1a920cc23f7112f2625"
+  },
+  {
+   "path": "img/gb/stat_sys_wifi_signal_4.png",
+   "size": 5167,
+   "sha256": "9229abb94f56e2c2882396febb54a25ae612a815f252e2041edaca0a1627b3f9"
+  },
+  {
    "path": "js/sys.js",
-   "size": 39436,
-   "sha256": "303a0dd04bd5039586ff665152d1a4e152e86ac92e9d9de57ee9830a3f7d55a7"
+   "size": 40682,
+   "sha256": "57a4089b1416494b141686e3384d9f9b6902a8fd39bc64a74ab2c53785d4dafb"
   }
  ]
 }

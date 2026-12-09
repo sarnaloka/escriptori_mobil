@@ -24,5 +24,7 @@ tot el text de la interfície.
 - Res de colors fixos per a fons i text: fes servir les variables del tema (`--fg`, `--card`, `--sel`…). Prova els tres temes.
 - Prova amb `test/e2e.py`: no ha de sortir cap error a la consola. Mira les captures. Les APIs externes s'hi simulen,
   així que digues sempre què no s'ha provat de debò (xarxa real, el mòbil de veritat, el teclat físic).
-- Les icones són pròpies, de 16×16 píxels: no copiïs logotips ni icones d'altres sistemes.
+- Les icones de les apps són pròpies, de 16×16 píxels: no copiïs logotips ni icones d'altres sistemes. L'única excepció són
+  les icones de la barra d'estat del tema Gingerbread (`system/img/gb/`), que són de l'AOSP (Apache 2.0) i porten l'avís de
+  llicència. No hi posis gràfics de fabricants (Sony, Samsung, Nokia…): el tema Xperia es fa amb gràfics propis.
 - El repositori és públic: no hi posis dades personals.

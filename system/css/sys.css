@@ -303,3 +303,60 @@ body.anim[data-theme="java"] #toast.in { animation: java-pop .15s steps(3); }
 body.anim[data-theme="lcd"] .view.fwd, body.anim[data-theme="lcd"] .view.back { animation: lcd-ghost .24s steps(3); }
 @keyframes lcd-ghost { 0% { opacity: .15; } 50% { opacity: .55; } 100% { opacity: 1; } }
 body.anim[data-theme="lcd"] #toast.in { animation: lcd-ghost .2s steps(2); }
+
+/* Icones AOSP de l'Android 2.3 a la barra d'estat del tema Gingerbread (img/gb, llicència Apache 2.0) */
+.gb { display: none; }
+body[data-theme="ginger"] .gb { display: inline-flex; align-items: center; gap: 1px; height: 100%; }
+body[data-theme="ginger"] .gb img { height: 25px; display: block; }
+body[data-theme="ginger"] #st-sig, body[data-theme="ginger"] #st-wifi, body[data-theme="ginger"] #st-gen, body[data-theme="ginger"] #st-bat { display: none !important; }
+body[data-theme="ginger"] #status { height: 25px; background: #000; padding: 0 4px 0 8px; gap: 4px; font-size: 13px; }
+body[data-theme="ginger"] #st-time { font-weight: 400; color: #fff; }
+
+/* ═════════ Tema Xperia 2011 (gràfics propis inspirats en els Xperia amb Android 2.3) ═════════ */
+body[data-theme="xperia"] {
+  --font: Roboto, "Segoe UI", system-ui, sans-serif; --fs: 15px;
+  --bg: radial-gradient(140% 55% at 15% 105%, #12507a 0%, #06263d 35%, transparent 62%),
+        linear-gradient(162deg, transparent 38%, #ffffff0d 47%, #ffffff16 50%, transparent 58%),
+        linear-gradient(#050505, #000 60%, #02070c);
+  --fg: #f4f6f8; --dim: #96a1ac; --line: #ffffff17;
+  --card: #ffffff0c; --sel: linear-gradient(#fbfcfd, #d9e0e7 50%, #c2ccd6); --selfg: #0a0f14;
+  --accent: #23a8f0; --danger: #ff5a4a; --ok: #6ccf4e;
+  --bar: linear-gradient(#1c1c1c, #000); --barfg: #e6e9ec;
+  --title: linear-gradient(#3a3f45, #23272b 50%, #181b1e); --titlefg: #fff;
+  --soft: linear-gradient(#2a2d31, #0d0e10 55%, #000); --softfg: #e9edf1;
+  --radius: 6px; --cols: 4;
+}
+body[data-theme="xperia"] #status { border-bottom: 1px solid #2a2a2a; }
+body[data-theme="xperia"] #status .sig, body[data-theme="xperia"] #status .wifi, body[data-theme="xperia"] #status .bat { color: #d8dde2; }
+body[data-theme="xperia"] #title { font-weight: 400; letter-spacing: .02em; border-bottom: 1px solid #000; box-shadow: 0 1px 0 #ffffff14; }
+body[data-theme="xperia"] .hdr { color: var(--accent); text-transform: none; letter-spacing: 0; font-size: .85em; border-bottom: 1px solid #23a8f055; margin: 0 10px; padding: 10px 0 3px; }
+body[data-theme="xperia"] .item { border-bottom: 1px solid var(--line); min-height: 50px; }
+body[data-theme="xperia"] .item .t b { font-weight: 400; font-size: 1.05em; }
+body[data-theme="xperia"] .item:focus { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #000; }
+body[data-theme="xperia"] .btn, body[data-theme="xperia"] .key { background: linear-gradient(#45494e, #2b2e32 50%, #212427); border: 1px solid #000; box-shadow: inset 0 1px 0 #ffffff26; border-radius: 6px; }
+body[data-theme="xperia"] .key.op { color: var(--accent); }
+body[data-theme="xperia"] .field { background: #0d1014; border: 1px solid #3a4048; border-radius: 6px; }
+body[data-theme="xperia"] #soft { border-top: 1px solid #3a3a3a; }
+body[data-theme="xperia"] #soft button { font-weight: 400; }
+body[data-theme="xperia"] #sk-c:not(:empty) { margin: 6px 22px; border-radius: 5px; background: linear-gradient(#5a5f66, #2c3035); box-shadow: inset 0 1px 0 #ffffff40, 0 0 0 1px #000; }
+body[data-theme="xperia"] #toast { background: #1d2024f2; border: 1px solid #ffffff2a; border-radius: 6px; }
+body[data-theme="xperia"] .standby .clock { font-weight: 100; font-size: 70px; letter-spacing: -1px; text-shadow: 0 0 18px #23a8f066; }
+body[data-theme="xperia"] .widget { background: #00000066; border: 1px solid #ffffff1f; border-radius: 8px; backdrop-filter: blur(2px); }
+body[data-theme="xperia"] .tile .ic { width: 50px; height: 50px; border-radius: 10px; background: linear-gradient(#ffffff1c, #ffffff05); box-shadow: inset 0 1px 0 #ffffff26, 0 2px 4px #000a; }
+body[data-theme="xperia"] .tile:focus { background: #ffffff1f !important; color: #fff !important; box-shadow: inset 0 0 0 1px #ffffff5a, 0 0 12px #23a8f055; }
+body[data-theme="xperia"] .ovwrap { justify-content: center; padding: 16px; }
+body[data-theme="xperia"] .sheet { background: linear-gradient(#2a2e33f7, #15181bf7); border: 1px solid #ffffff30; border-radius: 8px; box-shadow: 0 8px 30px #000; }
+body[data-theme="xperia"] .sheet-t { font-weight: 400; border-bottom: 1px solid #23a8f077; color: #fff; }
+body[data-theme="xperia"] .badge { background: var(--accent); }
+body[data-theme="xperia"] .cal .d.today { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* Xperia: fosa suau cap amunt; els diàlegs creixen des del centre; les icones s'encenen una darrere l'altra */
+body.anim[data-theme="xperia"] .view.fwd { animation: xp-fwd .28s cubic-bezier(.2,.7,.2,1); }
+body.anim[data-theme="xperia"] .view.back { animation: xp-back .28s cubic-bezier(.2,.7,.2,1); }
+@keyframes xp-fwd { from { transform: translateY(18px); opacity: 0; } }
+@keyframes xp-back { from { transform: translateY(-12px); opacity: 0; } }
+body.anim[data-theme="xperia"] .ovwrap.fwd .sheet { animation: xp-dialog .22s cubic-bezier(.2,.8,.3,1.1); }
+@keyframes xp-dialog { from { transform: scale(.85); opacity: 0; } }
+body.anim[data-theme="xperia"] .view.fwd .tile, body.anim[data-theme="xperia"] .view.back .tile { animation: xp-tile .4s ease-out backwards; animation-delay: calc(var(--i, 0) * 25ms); }
+@keyframes xp-tile { from { opacity: 0; filter: brightness(3) blur(2px); } }
+body.anim[data-theme="xperia"] #toast.in { animation: xp-fwd .25s ease-out; }

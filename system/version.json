@@ -1,5 +1,5 @@
 {
  "build": 3,
  "name": "1.2",
- "notes": "Tema nou Gingerbread (Android 2.3): fons negre, selecció taronja, icones verdes a la barra d'estat i diàlegs al centre. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada i Gingerbread els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Es poden treure les animacions a Configuració."
+ "notes": "Dos temes nous. Gingerbread (Android 2.3): fons negre, selecció taronja, diàlegs al centre i la barra d'estat amb les icones originals de l'Android 2.3 (AOSP), amb l'animació de càrrega de la bateria. Xperia 2011: negre amb reflexos blaus, selecció platejada i icones que s'encenen. Animacions pròpies de cada tema: a Bada les pantalles llisquen i els menús pugen des de baix; a Gingerbread fan zoom; a Xperia s'esvaeixen; a Java baixen com una cortina a batzegades; a la LCD fan l'efecte fantasma del cristall líquid. A Bada, Gingerbread i Xperia els menús i les confirmacions són finestres flotants. El rellotge parpelleja a Java i LCD. Les animacions es poden treure a Configuració."
 }

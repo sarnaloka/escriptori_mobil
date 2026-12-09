@@ -87,14 +87,15 @@ const SRC = ls.get('esc.src', { raw: 'https://raw.githubusercontent.com/sarnalok
 const PKGURL = SRC.raw + 'main/packages/';
 const SYS = ls.get('esc.sys', { tag: 'dev', build: BUILD, name: VERNAME });   // versió desada pel gestor
 
-const POPUP = new Set(['bada', 'ginger']);   // temes amb menús flotants (a Java i LCD ocupen tota la pantalla, com als originals)
+const POPUP = new Set(['bada', 'ginger', 'xperia']);   // temes amb menús flotants (a Java i LCD ocupen tota la pantalla, com als originals)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const anim = () => settings.anim !== false && !reduced.matches;
 function applyTheme() {
   if (!THEMES[settings.theme]) settings.theme = 'bada';
   document.body.dataset.theme = settings.theme;
   document.body.classList.toggle('anim', anim());
-  $('meta[name="theme-color"]').content = { bada: '#0b1830', java: '#1e4fa8', lcd: '#c7f0d8', ginger: '#000000' }[settings.theme];
+  if (typeof gbIcons === 'function') gbIcons();
+  $('meta[name="theme-color"]').content = { bada: '#0b1830', java: '#1e4fa8', lcd: '#c7f0d8', ginger: '#000000', xperia: '#000000' }[settings.theme];
   $('#st-op').textContent = settings.op;
 }
 
@@ -124,6 +125,25 @@ function tickStatus() {
     const p = Math.round(battery.level * 100), e = $('#st-bat');
     e.style.setProperty('--lvl', p + '%'); e.classList.toggle('chg', battery.charging);
     $('#st-pct').textContent = settings.pct ? p + '%' : '';
+  }
+  gbIcons(n);
+}
+/* Tema Gingerbread: les icones originals de l'Android 2.3 (AOSP, img/gb) */
+const GB = 'img/gb/stat_sys_', GBDATA = { 'slow-2g': 'g', '2g': 'e', '3g': '3g', '4g': '4g' };
+let gbFrame = 0, gbTimer = null;
+const setSrc = (id, src) => { const e = $(id); if (!e.getAttribute('src')?.endsWith(src)) e.src = src; };
+function gbIcons(n = netState()) {
+  if (settings.theme !== 'ginger') { clearInterval(gbTimer); gbTimer = null; return; }
+  const d = n.gen && GBDATA[n.eff];
+  $('#gb-data').hidden = !d; if (d) setSrc('#gb-data', GB + 'data_connected_' + d + '.png');
+  setSrc('#gb-sig', GB + (n.wifi ? 'wifi_signal_' + n.lvl : n.on ? 'signal_' + n.lvl : 'signal_null') + '.png');
+  const p = battery ? battery.level * 100 : 100;
+  if (battery?.charging) {
+    if (!gbTimer) gbTimer = setInterval(() => { gbFrame = (gbFrame + 1) % 6; setSrc('#gb-bat', GB + 'battery_charge_anim' + gbFrame + '.png'); }, 700);
+  } else {
+    clearInterval(gbTimer); gbTimer = null;
+    const lvl = [[5, 0], [15, 10], [30, 20], [50, 40], [70, 60], [90, 80]].find(([lim]) => p < lim)?.[1] ?? 100;
+    setSrc('#gb-bat', GB + 'battery_' + lvl + '.png');
   }
 }
 setInterval(tickStatus, 10000); tickStatus();
@@ -492,7 +512,7 @@ function cycleTheme() {
   settings.theme = t[(t.indexOf(settings.theme) + 1) % t.length]; saveSettings(); applyTheme(); show(true);
   toast('Tema: ' + THEMES[settings.theme]);
 }
-var THEMES = { bada: 'Bada (TouchWiz)', ginger: 'Gingerbread (Android 2.3)', java: 'Java (S40)', lcd: 'Pantalla LCD' };
+var THEMES = { bada: 'Bada (TouchWiz)', ginger: 'Gingerbread (Android 2.3)', xperia: 'Xperia 2011', java: 'Java (S40)', lcd: 'Pantalla LCD' };
 
 /* ───────── escriptori ───────── */
 function apps() {

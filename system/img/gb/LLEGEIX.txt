@@ -1,0 +1,9 @@
+Icones de la barra d'estat del tema Gingerbread.
+
+Són les originals de l'Android 2.3 (Gingerbread) del projecte de codi obert d'Android (AOSP):
+https://github.com/aosp-mirror/platform_frameworks_base/tree/gingerbread
+  · packages/SystemUI/res/drawable-hdpi (senyal, Wi-Fi i dades)
+  · core/res/res/drawable-hdpi (bateria)
+
+Copyright (C) The Android Open Source Project. Es distribueixen sota la llicència Apache 2.0;
+la llicència i l'avís (NOTICE) són a NOTICE-AOSP.txt. No s'han modificat.
