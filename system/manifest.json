@@ -1,17 +1,17 @@
 {
- "build": 1,
- "name": "1.0",
- "notes": "Primera release. Pantalla d'espera amb ginys, menú d'apps, temes Bada, Java i LCD, catàleg de paquets i funcionament sense connexió. S'instal·la i s'actualitza des del gestor.",
+ "build": 2,
+ "name": "1.1",
+ "notes": "Pantalla completa (amaga les barres d'Android). La barra d'estat mostra el Wi-Fi o les dades mòbils (2G/3G/4G), i el percentatge de bateria si l'actives. Tocant-la, o des de Configuració, surt l'Estat del dispositiu: connexió, bateria i pantalla.",
  "files": [
   {
    "path": "index.html",
-   "size": 1294,
-   "sha256": "ede5f8964c1a2b146e8cf854f958521578be97e52a6b21d1cdef839993430a6e"
+   "size": 1733,
+   "sha256": "f296cdd7b628788cdc6f4be5d5b6a36f214211df7c859bdc1753a9c586a7acc9"
   },
   {
    "path": "css/sys.css",
-   "size": 14940,
-   "sha256": "85d72b654e96aaffbcb1feec261b4c37ed04ffbd651913865a61670314bc9fef"
+   "size": 15391,
+   "sha256": "0f2c442e76ee1361a3de8df747f7330878fd4c763b71e97b93d576b44c6ff2cb"
   },
   {
    "path": "fonts/OFL-PixelifySans.txt",
@@ -40,8 +40,8 @@
   },
   {
    "path": "js/sys.js",
-   "size": 32046,
-   "sha256": "ae47f347888e98e18c4e4f5ce2c3c074d1de4b792bedf3a121f0b089fb608911"
+   "size": 36800,
+   "sha256": "1d612b05b27319ef42f27c71c5ade4f925f99131a45f993a7ce577b0f5e3611d"
   }
  ]
 }

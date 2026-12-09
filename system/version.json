@@ -1,5 +1,5 @@
 {
- "build": 1,
- "name": "1.0",
- "notes": "Primera release. Pantalla d'espera amb ginys, menú d'apps, temes Bada, Java i LCD, catàleg de paquets i funcionament sense connexió. S'instal·la i s'actualitza des del gestor."
+ "build": 2,
+ "name": "1.1",
+ "notes": "Pantalla completa (amaga les barres d'Android). La barra d'estat mostra el Wi-Fi o les dades mòbils (2G/3G/4G), i el percentatge de bateria si l'actives. Tocant-la, o des de Configuració, surt l'Estat del dispositiu: connexió, bateria i pantalla."
 }

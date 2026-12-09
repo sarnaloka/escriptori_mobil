@@ -155,11 +155,19 @@ with sync_playwright() as p:
     page.locator('button', has_text='(v1.1)').click()
     page.wait_for_function('JSON.parse(localStorage["esc.sys"]).tag === "v1.1"', timeout=30000); page.wait_for_timeout(300)
     shot(page, '40_gestor_v11')
-    page.locator('button', has_text='Torna a la 1.0').click(); page.wait_for_timeout(500)
+    page.locator('button', has_text='Torna a la').filter(has_text='(v1.0)').click(); page.wait_for_timeout(500)
     if page.evaluate('JSON.parse(localStorage["esc.sys"]).tag') != 'v1.0': errors.append('gestor: no ha tornat a la v1.0')
     shot(page, '41_gestor_tornada')
     page.locator('button', has_text="Obre l'Escriptori").click(); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(600)
     if page.evaluate('Object.keys(JSON.parse(localStorage["esc.inst"])).length') != 12: errors.append('actualització: s\'han perdut paquets')
+
+    # Estat del dispositiu, tocant la barra de dalt (simulem dades mòbils 3G)
+    page.evaluate('''Object.defineProperty(navigator.connection, "type", {value: "cellular", configurable: true});
+                     Object.defineProperty(navigator.connection, "effectiveType", {value: "3g", configurable: true});
+                     esc.settings.pct = true; navigator.connection.dispatchEvent(new Event("change"))''')
+    page.locator('#status').click(); page.wait_for_timeout(400); shot(page, '42_estat')
+    if 'Dades mòbils' not in page.inner_text('#screen'): errors.append('estat: no surt el tipus de connexió')
+    key(page, 'Escape')
 
     # Torna a carregar sense xarxa: ha de funcionar des de la memòria cau
     ctx.set_offline(True); page.goto(BASE); page.wait_for_url('**/app/', timeout=10000); page.wait_for_timeout(1500); shot(page, '37_sense_xarxa')

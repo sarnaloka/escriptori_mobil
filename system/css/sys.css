@@ -4,6 +4,7 @@
 @font-face { font-family: "VT323"; src: url(../fonts/vt323-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
 body { background: #222; font: 15px/1.3 var(--font); color: var(--fg); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 button, input, textarea, select { font: inherit; color: inherit; }
@@ -43,7 +44,7 @@ body[data-theme="lcd"] {
 }
 
 /* ── marc del telèfon ── */
-#phone { position: relative; margin: 0 auto; width: 100%; max-width: 480px; height: 100%; display: flex; flex-direction: column; background: var(--bg); font-size: var(--fs); overflow: hidden; }
+#phone { position: relative; margin: 0 auto; width: 100%; max-width: 480px; height: 100%; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); display: flex; flex-direction: column; background: var(--bg); font-size: var(--fs); overflow: hidden; }
 @media (min-width: 600px) and (min-height: 700px) {
   body { display: grid; place-items: center; background: #1b1b1f; }
   #phone { width: 360px; height: 640px; border-radius: 26px; border: 12px solid #0c0c0e; box-shadow: 0 0 0 2px #333, 0 20px 60px #000a; }
@@ -56,7 +57,11 @@ body[data-theme="lcd"] {
 .sig { display: inline-flex; align-items: flex-end; gap: 1px; height: 11px; }
 .sig i { width: 3px; background: currentColor; }
 .sig i:nth-child(1) { height: 3px } .sig i:nth-child(2) { height: 5px } .sig i:nth-child(3) { height: 8px } .sig i:nth-child(4) { height: 11px }
-.sig.off i { opacity: .25 } .sig.off i:first-child { opacity: 1 }
+.sig[data-l="0"] i, .sig[data-l="1"] i:nth-child(n+2), .sig[data-l="2"] i:nth-child(n+3), .sig[data-l="3"] i:nth-child(4) { opacity: .25; }
+.sig[data-l="0"]::after { content: "×"; font-size: 11px; line-height: 1; margin-left: 2px; }
+.wifi { width: 14px; height: 12px; flex: none; }
+.gen, .pct { font-size: 10px; font-weight: 700; }
+#status { cursor: pointer; }
 .bat { position: relative; width: 20px; height: 10px; border: 1px solid currentColor; padding: 1px; }
 .bat::after { content: ""; position: absolute; right: -3px; top: 2px; width: 2px; height: 4px; background: currentColor; }
 .bat i { display: block; height: 100%; width: var(--lvl, 100%); background: currentColor; }

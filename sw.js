@@ -2,7 +2,7 @@
    · Desa el gestor per obrir-lo sense connexió.
    · Serveix «app/…» des de la versió de l'Escriptori que el gestor ha desat (memòria cau esc-sys-<etiqueta>).
    L'Escriptori no canvia mai sol: només quan el gestor n'instal·la una altra versió. */
-const GESTOR = 'esc-gestor-2';
+const GESTOR = 'esc-gestor-3';
 const FILES = ['./', 'index.html', 'gestor.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const scope = self.registration.scope;
 

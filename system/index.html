@@ -14,10 +14,13 @@
 </head>
 <body data-theme="bada">
 <div id="phone">
-  <div id="status">
-    <span id="st-sig" class="sig" aria-label="Xarxa"><i></i><i></i><i></i><i></i></span>
+  <div id="status" title="Estat del dispositiu">
+    <span id="st-sig" class="sig" aria-label="Dades mòbils"><i></i><i></i><i></i><i></i></span>
+    <svg id="st-wifi" class="wifi" viewBox="0 0 12 10" aria-label="Wi-Fi" hidden><path d="M1 3.6a7 7 0 0 1 10 0M2.8 5.4a4.5 4.5 0 0 1 6.4 0M4.6 7.2a2 2 0 0 1 2.8 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/><rect x="5.3" y="8.2" width="1.4" height="1.4" fill="currentColor"/></svg>
+    <span id="st-gen" class="gen"></span>
     <span id="st-op">Escriptori</span>
     <span id="st-time">--:--</span>
+    <span id="st-pct" class="pct"></span>
     <span id="st-bat" class="bat" aria-label="Bateria"><i></i></span>
   </div>
   <div id="title"></div>

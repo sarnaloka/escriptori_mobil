@@ -2,8 +2,8 @@
    Pantalla d'espera, escriptori, gestor de paquets, Configuració i actualitzacions.
    El gestor (../) desa aquest sistema al mòbil; només canvia quan s'hi instal·la una altra release.
    Els paquets van a part: són mòduls ES (packages/<id>.js) del catàleg de la branca main, es desen a la memòria cau i s'importen. */
-export const BUILD = 1;
-export const VERNAME = '1.0';
+export const BUILD = 2;
+export const VERNAME = '1.1';
 export const API = 1;
 
 /* ───────── utilitats ───────── */
@@ -79,7 +79,7 @@ const stack = [];
 const mods = new Map();          // id → mòdul carregat
 let catalog = ls.get('esc.catalog', null);
 let installed = ls.get('esc.inst', {});
-let settings = Object.assign({ theme: 'bada', op: 'Escriptori', nums: true }, ls.get('esc.cfg', {}));
+let settings = Object.assign({ theme: 'bada', op: 'Escriptori', nums: true, pct: false }, ls.get('esc.cfg', {}));
 const saveSettings = () => ls.set('esc.cfg', settings);
 const PKGCACHE = 'esc-pkgs';
 // D'on surten el catàleg de paquets i la llista de releases (ho desa el gestor)
@@ -100,13 +100,72 @@ export function toast(msg, ms = 2400) {
 }
 
 /* ───────── barra d'estat ───────── */
-function tickStatus() { $('#st-time').textContent = fmt.time(new Date()); $('#st-sig').classList.toggle('off', !navigator.onLine); }
+/* El navegador no dona la cobertura real ni el nom de la xarxa: les barres mostren la qualitat estimada de la connexió
+   (navigator.connection.effectiveType) i, si el mòbil diu que va per Wi-Fi, surt la icona del Wi-Fi. */
+const conn = navigator.connection;
+let battery = null;
+const GEN = { 'slow-2g': ['2G', 1], '2g': ['2G', 2], '3g': ['3G', 3], '4g': ['4G', 4] };
+function netState() {
+  const on = navigator.onLine, type = conn?.type, eff = conn?.effectiveType;
+  return { on, type, eff, wifi: on && type === 'wifi', lvl: !on ? 0 : (GEN[eff]?.[1] ?? 4), gen: on && type !== 'wifi' && type !== 'ethernet' ? (GEN[eff]?.[0] || '') : '' };
+}
+function tickStatus() {
+  $('#st-time').textContent = fmt.time(new Date());
+  const n = netState();
+  $('#st-sig').dataset.l = n.lvl; $('#st-sig').hidden = n.wifi;
+  $('#st-wifi').hidden = !n.wifi; $('#st-gen').textContent = n.gen;
+  if (battery) {
+    const p = Math.round(battery.level * 100), e = $('#st-bat');
+    e.style.setProperty('--lvl', p + '%'); e.classList.toggle('chg', battery.charging);
+    $('#st-pct').textContent = settings.pct ? p + '%' : '';
+  }
+}
 setInterval(tickStatus, 10000); tickStatus();
 addEventListener('online', tickStatus); addEventListener('offline', tickStatus);
+conn?.addEventListener?.('change', tickStatus);
 if (navigator.getBattery) navigator.getBattery().then(b => {
-  const up = () => { const e = $('#st-bat'); e.style.setProperty('--lvl', Math.round(b.level * 100) + '%'); e.classList.toggle('chg', b.charging); e.title = Math.round(b.level * 100) + '%'; };
-  b.addEventListener('levelchange', up); b.addEventListener('chargingchange', up); up();
+  battery = b; b.addEventListener('levelchange', tickStatus); b.addEventListener('chargingchange', tickStatus); tickStatus();
 }).catch(() => {});
+$('#status').addEventListener('click', () => { if (!top()?.isStatus) push(vStatus(), sysHost); });
+
+/* Pantalla completa: l'app instal·lada ja s'obre així (manifest); al navegador, es demana en tocar la pantalla. */
+const standalone = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+function goFull() { if (settings.full !== false && !standalone() && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); }
+addEventListener('pointerup', goFull); addEventListener('keyup', goFull);
+
+function vStatus() {
+  const row = (k, v) => el('div', { class: 'item' }, el('div', { class: 't' }, el('b', null, k)), el('div', { class: 'r' }, v));
+  return {
+    title: 'Estat del dispositiu', isStatus: true,
+    render(b) {
+      const n = netState();
+      b.append(el('div', { class: 'hdr' }, 'Connexió'));
+      b.append(row('Estat', n.on ? 'Connectat' : 'Sense connexió'));
+      if (conn) {
+        b.append(row('Tipus', { wifi: 'Wi-Fi', cellular: 'Dades mòbils', ethernet: 'Cable', bluetooth: 'Bluetooth', none: 'Cap', other: 'Una altra', unknown: 'No se sap' }[n.type] || 'No ho diu'));
+        if (n.eff) b.append(row('Qualitat estimada', { 'slow-2g': 'Molt lenta', '2g': 'Lenta (com 2G)', '3g': 'Mitjana (com 3G)', '4g': 'Bona (4G o més)' }[n.eff] || n.eff));
+        if (conn.downlink) b.append(row('Velocitat estimada', fmt.num(conn.downlink, 1) + ' Mb/s'));
+        if (conn.rtt != null) b.append(row('Latència estimada', conn.rtt + ' ms'));
+        if (conn.saveData) b.append(row('Estalvi de dades', 'Activat'));
+      } else b.append(el('div', { class: 'pad small dim' }, 'Aquest navegador no diu de quin tipus és la connexió.'));
+      b.append(el('div', { class: 'hdr' }, 'Bateria'));
+      if (battery) {
+        b.append(row('Nivell', Math.round(battery.level * 100) + '%'));
+        b.append(row('Estat', battery.charging ? 'Carregant' : 'Amb bateria'));
+        const t = battery.charging ? battery.chargingTime : battery.dischargingTime;
+        if (isFinite(t) && t > 0) b.append(row(battery.charging ? 'Plena d\'aquí a' : 'Durada estimada', Math.floor(t / 3600) + ' h ' + fmt.pad2(Math.floor(t / 60) % 60) + ' min'));
+      } else b.append(el('div', { class: 'pad small dim' }, 'Aquest navegador no dona la bateria.'));
+      b.append(el('div', { class: 'hdr' }, 'Dispositiu'));
+      b.append(row('Pantalla', `${window.screen.width}×${window.screen.height} (×${devicePixelRatio})`));
+      if (navigator.deviceMemory) b.append(row('Memòria', '≈ ' + navigator.deviceMemory + ' GB'));
+      if (navigator.hardwareConcurrency) b.append(row('Nuclis', navigator.hardwareConcurrency));
+      b.append(row('Mode', standalone() ? 'App instal·lada' : document.fullscreenElement ? 'Navegador, pantalla completa' : 'Navegador'));
+      b.append(el('div', { class: 'pad small dim' }, 'Una web no pot saber la cobertura real, el nom de la xarxa Wi-Fi ni l\'operador.'));
+    },
+    every: [3000, () => show(true)],
+    keys: { center: [''] },
+  };
+}
 
 /* ───────── pila de pantalles ─────────
    Una vista: { title, cls, render(body, h), keys: { left: [text, fn], center: [text, fn], right: [text, fn] },
@@ -488,10 +547,13 @@ function vSettings() {
       b.append(el('div', { class: 'hdr' }, 'Pantalla'));
       b.append(item({ title: 'Tema', sub: THEMES[settings.theme], onClick: () => menu('Tema', Object.entries(THEMES).map(([k, n]) => ({ label: (settings.theme === k ? '● ' : '○ ') + n, fn: () => { settings.theme = k; saveSettings(); applyTheme(); show(true); } }))) }));
       b.append(item({ title: 'Nom a la barra d\'estat', sub: settings.op, onClick: async () => { const v = await ask('Nom a la barra d\'estat', settings.op); if (v != null) { settings.op = v.trim() || 'Escriptori'; saveSettings(); applyTheme(); show(true); } } }));
+      b.append(item({ title: 'Percentatge de bateria', sub: 'A la barra d\'estat', right: settings.pct ? 'Sí' : 'No', onClick: () => { settings.pct = !settings.pct; saveSettings(); tickStatus(); show(true); } }));
+      if (!standalone()) b.append(item({ title: 'Pantalla completa al navegador', sub: 'L\'app instal·lada sempre s\'obre a pantalla completa', right: settings.full !== false ? 'Sí' : 'No', onClick: () => { settings.full = settings.full === false; saveSettings(); if (settings.full) goFull(); else if (document.fullscreenElement) document.exitFullscreen(); show(true); } }));
       b.append(item({ title: 'Números a les icones', sub: 'Obre una app prement 1–9 al menú', right: settings.nums ? 'Sí' : 'No', onClick: () => { settings.nums = !settings.nums; saveSettings(); show(true); } }));
       b.append(el('div', { class: 'hdr' }, 'Sistema'));
       b.append(item({ title: 'Versió del sistema', sub: `${VERNAME} (${SYS.tag}, compilació ${BUILD})`, onClick: () => push(vSystem(), sysHost) }));
       b.append(item({ title: 'Obre el gestor', sub: 'Instal·la una altra versió o torna a una d\'anterior', onClick: openGestor }));
+      b.append(item({ title: 'Estat del dispositiu', sub: 'Connexió, bateria i pantalla (també tocant la barra de dalt)', onClick: () => push(vStatus(), sysHost) }));
       b.append(item({ title: 'Sobre el dispositiu', onClick: about }));
       b.append(item({ title: 'Com es fa servir', onClick: help }));
       b.append(item({ title: 'Esborra totes les dades', sub: 'Apps, notes, configuració… (el sistema es queda)', onClick: async () => {
